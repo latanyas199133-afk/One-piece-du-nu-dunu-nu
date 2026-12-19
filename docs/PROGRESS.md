@@ -9,18 +9,17 @@ Last reviewed: 2026-12-19
 - [x] Ship-deck walking, bounds, proximity interaction, virtual joystick, INTERACT/BACK controls, and independent multi-touch ownership are implemented.
 - [x] Helm interaction is connected to the in-memory sailing model. Interacting starts/stops sailing; while underway, the joystick controls throttle and steering, the player stays at the helm, and the HUD shows heading and speed.
 - [x] Sailing model handles acceleration, speed caps, heading wrap, invalid inputs, and capped frame deltas.
-- [ ] Ocean wave visuals have been added as lightweight 2D streaks that drift based on voyage distance; the latest commit still needs fresh CI verification and Android build.
+- [x] Ocean wave visuals have been added as lightweight 2D streaks that drift based on voyage distance.
 - [ ] Ship movement through a navigable world, destinations, docking, island landing, and island exploration are not implemented yet.
 - [ ] No 3D world or 3D rendering has been implemented. Current scene is 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
 
-## Latest verified CI before ocean visual changes
+## Latest verified CI
 
-- Android arm64 build passed on commit a590ff681d3afb991911c062ef543cc8489555e0 (workflow run 50458507280). This proves compilation/package for that commit only.
-- Logic tests passed on commit a590ff681d3afb991911c062ef543cc8489555e0 (workflow run 50458507368).
-- The sailing helm mapping and scene integration also passed their preceding logic and Android CI runs.
-- Ocean-wave model tests and scene integration were committed afterward; the new HEAD is 7615de2df5d6fc71dff25cd720424d163afde9d2 and requires fresh CI confirmation.
-- The logic runner now reports 41 scenarios across 6 test programs; this count is pending the next CI run.
+- Android arm64 build passed on current HEAD c28a677d643289bb37c0151acf4e940bc652c4c2 (workflow run 50458792008); the .geode artifact was uploaded. This proves compilation/package only, not device installation, runtime behavior, or data safety.
+- Logic tests and the player-data source-pattern guard passed on current HEAD c28a677d643289bb37c0151acf4e940bc652c4c2 (workflow run 50458791994).
+- The test runner reports 41 scenarios across 6 test programs.
+- The ocean visual code itself was also covered by successful logic and Android workflows on its runtime commit lineage.
 
 ## Player-data safety
 
