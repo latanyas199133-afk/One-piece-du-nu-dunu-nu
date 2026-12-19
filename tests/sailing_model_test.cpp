@@ -19,6 +19,16 @@ bool near(float a, float b, float epsilon = 0.001f) {
 }
 
 int main() {
+    const auto helmInput = sailingInputFromJoystick(0.7f, 0.4f);
+    expect(near(helmInput.steering, 0.7f) && near(helmInput.throttle, 0.4f),
+        "helm maps horizontal joystick to steering and vertical to throttle");
+    const auto clampedHelm = sailingInputFromJoystick(4.0f, -3.0f);
+    expect(near(clampedHelm.steering, 1.0f) && near(clampedHelm.throttle, -1.0f),
+        "helm clamps joystick axes to valid control range");
+    const auto invalidHelm = sailingInputFromJoystick(NAN, 0.5f);
+    expect(near(invalidHelm.steering, 0.0f) && near(invalidHelm.throttle, 0.0f),
+        "helm ignores non-finite joystick input");
+
     SailingState docked{};
     auto idle = updateSailing(docked, {1.0f, 1.0f}, 0.05f);
     expect(!idle.underway && near(idle.speed, 0.0f),
@@ -64,5 +74,5 @@ int main() {
     expect(moving.speed >= 0.0f && moving.speed <= kMaxSailingSpeed,
         "reverse throttle cannot create negative speed");
 
-    std::cout << "Sailing model tests: PASS (9 scenarios)\n";
+    std::cout << "Sailing model tests: PASS (12 scenarios)\n";
 }
