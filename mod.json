@@ -1,0 +1,19 @@
+{
+  "geode": "v5.0.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "grand-adventure.one-piece",
+  "name": "ONE PIECE: GRAND ADVENTURE",
+  "version": "v0.1.0",
+  "developer": "Grand Adventure Team",
+  "description": "An offline-first pirate adventure inside Geometry Dash.",
+  "tags": [
+    "gameplay",
+    "offline",
+    "content"
+  ]
+}
