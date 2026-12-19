@@ -10,6 +10,10 @@ struct IslandState {
     Vec2 playerPosition{160.0f, 110.0f};
     bool entered = false;
     bool landmarkInspected = false;
+    bool villageNpcMet = false;
+    bool supplyQuestAccepted = false;
+    bool supplyCacheFound = false;
+    bool supplyQuestCompleted = false;
 };
 
 inline constexpr Bounds kFirstIslandBounds{
@@ -19,9 +23,16 @@ inline constexpr Interactable kFirstIslandLandmark{
     {160.0f, 184.0f}, 42.0f,
     "A weathered sign points toward the village.", true
 };
+inline constexpr Interactable kFirstIslandNpc{
+    {236.0f, 154.0f}, 38.0f,
+    "A village sailor needs help finding a supply cache.", true
+};
+inline constexpr Interactable kFirstIslandSupplyCache{
+    {82.0f, 208.0f}, 34.0f,
+    "A small supply cache is tucked beside the shore.", true
+};
 
-// The first island is an in-memory test area. Entry is permitted only after
-// explicit docking; no save, filesystem, or Geometry Dash data is touched.
+// Island progress is intentionally in-memory only. No file or GD save access.
 [[nodiscard]] inline IslandState enterFirstIsland(
     const VoyageState& voyage,
     const SailingState& sailing
@@ -30,7 +41,6 @@ inline constexpr Interactable kFirstIslandLandmark{
     return {
         .playerPosition = {160.0f, 110.0f},
         .entered = true,
-        .landmarkInspected = false,
     };
 }
 
@@ -56,6 +66,34 @@ inline constexpr Interactable kFirstIslandLandmark{
         state.playerPosition, kFirstIslandLandmark, interactPressed
     );
     if (interaction.activated) state.landmarkInspected = true;
+    return state;
+}
+
+[[nodiscard]] inline IslandState interactWithVillageNpc(
+    IslandState state,
+    bool interactPressed
+) noexcept {
+    if (!state.entered) return state;
+    const auto interaction = evaluateInteraction(
+        state.playerPosition, kFirstIslandNpc, interactPressed
+    );
+    if (!interaction.activated) return state;
+    if (!state.villageNpcMet) state.villageNpcMet = true;
+    else if (state.supplyCacheFound) state.supplyQuestCompleted = true;
+    else state.supplyQuestAccepted = true;
+    return state;
+}
+
+[[nodiscard]] inline IslandState collectSupplyCache(
+    IslandState state,
+    bool interactPressed
+) noexcept {
+    if (!state.entered || !state.supplyQuestAccepted ||
+        state.supplyQuestCompleted) return state;
+    const auto interaction = evaluateInteraction(
+        state.playerPosition, kFirstIslandSupplyCache, interactPressed
+    );
+    if (interaction.activated) state.supplyCacheFound = true;
     return state;
 }
 
