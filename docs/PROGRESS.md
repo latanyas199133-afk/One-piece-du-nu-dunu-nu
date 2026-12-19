@@ -57,3 +57,10 @@ Acceptance checks:
 3. Check the Android64 Geode build workflow after the manifest version-format fix and resolve any SDK/API compile errors.
 4. Replace one-by-one touch handling with multi-touch handling and test joystick + INTERACT simultaneously.
 5. Install on the target device and verify menu entry, movement, deck boundaries, helm prompt, interaction, back navigation, and scene re-entry.
+
+## Player-data safety requirement
+
+- [x] Non-negotiable safety policy documented in `docs/ARCHITECTURE.md`: Grand Adventure must never modify or delete Geometry Dash account data, created levels, settings, or native save files.
+- [x] Dedicated mod-owned storage is required for all future adventure progress; destructive reset must be limited to mod-owned data and require explicit confirmation; writes must be validated, versioned, and recoverable.
+- [x] Static source review of the current first ship-deck slice found no save/load or filesystem persistence calls. Its current prototype therefore has no intended save-data impact.
+- [ ] Audit every future storage API and test save/load/update/corruption/reset/uninstall paths before enabling persistence. This safety requirement is not yet fully verified for the complete mod because the mod is still under development.
