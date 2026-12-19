@@ -11,8 +11,8 @@ Last reviewed: 2026-12-19
 - [x] The prior logic suite completed successfully on commit 9498778af8fdfc4bab455fd33ea1e69c47a3c120 (workflow run 50457255355).
 - [x] The latest scene implementation now uses the Geode v5.0.0 Cocos2d all-at-once touch API. Joystick and INTERACT touches are independently owned; ending one finger should release only its own control.
 - [x] Touch ownership is isolated in TouchOwnership.hpp with a dedicated regression test.
-- [ ] Re-run Android64 build after the all-at-once input change and touch-ownership refactor.
-- [ ] Re-run the expanded logic suite (27 scenarios across 5 programs) after adding touch-ownership coverage.
+- [x] Android64 build completed successfully for the all-at-once input and touch-ownership code on commit 12f8e1d65908ea0bd40eb153de449aa62b1942d6 (run 50457558970; artifact uploaded). A newer build including the safety-guard CI integration is still running.
+- [x] Expanded logic suite passed (27 scenarios across 5 test programs) on commit 9f606c658d062c0e6e9ca53af882db25247b3233 (run 50457716368), including the new player-data source-pattern guard.
 - [ ] Install/load on the target Android device and playtest menu entry, movement, bounds, simultaneous joystick + INTERACT, touch cancellation, back navigation, and scene re-entry.
 
 ## Active milestone: ship-deck prototype
@@ -32,7 +32,8 @@ Acceptance checks:
 
 - Movement and interaction logic is engine-independent and deterministic. Tests cover bounds, normalized diagonal movement, invalid numeric input, interaction range, joystick deadzone/magnitude, and integrated frame ordering.
 - The Cocos2d all-at-once API was checked against the Geode v5.0.0 headers: CCLayer declares ccTouchesBegan/Moved/Ended/Cancelled(CCSet*, CCEvent*), kCCTouchesAllAtOnce is defined, and CCSet exposes iterators. This is API-source verification; the latest scene change still needs a fresh SDK build and in-game input test.
-- Touch ownership tests cover simultaneous independent claims, rejecting duplicate claims, releasing only the matching control, ignoring unrelated/null touches, reclaiming, and clearing owners. The expanded CI run is pending.
+- Touch ownership tests cover simultaneous independent claims, rejecting duplicate claims, releasing only the matching control, ignoring unrelated/null touches, reclaiming, and clearing owners. The expanded CI run passed.
+- A defense-in-depth Python source-pattern guard now runs in CI before the C++ tests. It scans runtime source for common file/persistence/network/process APIs. It passed on commit 9f606c658d062c0e6e9ca53af882db25247b3233; this is not a complete security audit and cannot prove zero risk.
 - Static source review of the current tracked runtime code (src/main.cpp, src/ship/*.cpp, and src/ship/*.hpp) found no file I/O, save/load, network request, shell/process execution, or Geometry Dash account/level/settings persistence calls. The current prototype therefore has no code path intended to access or modify player saves.
 - That source review is not an absolute guarantee: the mod has not been installed or run in Geometry Dash, dependency/runtime behavior has not been exhaustively audited, and no secondary-account/device test has been performed. Do not describe the feature as fully safe or ask the user to install it until the safety and runtime verification gate is met.
 - No .geode package is being offered as ready for installation. A successful CI artifact is not proof of safe behavior, successful loading, or correct gameplay.
