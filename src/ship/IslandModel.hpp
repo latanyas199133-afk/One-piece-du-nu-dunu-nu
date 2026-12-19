@@ -14,6 +14,7 @@ struct IslandState {
     bool supplyQuestAccepted = false;
     bool supplyCacheFound = false;
     bool supplyQuestCompleted = false;
+    int berries = 0;
 };
 
 inline constexpr Bounds kFirstIslandBounds{
@@ -79,8 +80,12 @@ inline constexpr Interactable kFirstIslandSupplyCache{
     );
     if (!interaction.activated) return state;
     if (!state.villageNpcMet) state.villageNpcMet = true;
-    else if (state.supplyCacheFound) state.supplyQuestCompleted = true;
-    else state.supplyQuestAccepted = true;
+    else if (state.supplyCacheFound && !state.supplyQuestCompleted) {
+        state.supplyQuestCompleted = true;
+        state.berries += 50;
+    } else if (!state.supplyQuestCompleted) {
+        state.supplyQuestAccepted = true;
+    }
     return state;
 }
 
@@ -88,7 +93,7 @@ inline constexpr Interactable kFirstIslandSupplyCache{
     const IslandState& state
 ) noexcept {
     if (state.supplyQuestCompleted) {
-        return "QUEST COMPLETE: East Blue supplies recovered!";
+        return "QUEST COMPLETE: +50 BERRIES!";
     }
     if (state.supplyCacheFound) {
         return "QUEST: Return the gold cache to the sailor.";
