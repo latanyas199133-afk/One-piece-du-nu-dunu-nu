@@ -20,6 +20,19 @@ struct SailingInput {
 inline constexpr float kMaxSailingSpeed = 120.0f;
 inline constexpr float kSailingAcceleration = 30.0f;
 inline constexpr float kSailingTurnRate = 90.0f;
+inline constexpr float kOceanWaveSpacing = 42.0f;
+inline constexpr float kOceanWaveDriftPerDistance = 0.65f;
+
+// Deterministic visual drift for water streaks outside the deck rails.
+// It is derived from in-memory voyage distance and never owns world/save state.
+[[nodiscard]] inline float oceanWaveOffset(float distanceTravelled) noexcept {
+    if (!std::isfinite(distanceTravelled) || distanceTravelled < 0.0f) return 0.0f;
+    const float offset = std::fmod(
+        distanceTravelled * kOceanWaveDriftPerDistance,
+        kOceanWaveSpacing
+    );
+    return std::isfinite(offset) ? offset : 0.0f;
+}
 
 // The deck joystick becomes a helm when sailing: horizontal input steers,
 // vertical input controls throttle. Invalid values become neutral input.
