@@ -2,8 +2,12 @@
 set -eu
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 CXX="${CXX:-c++}"
-OUT="${TMPDIR:-/tmp}/grand-adventure-ship-deck-tests"
-"$CXX" -std=c++23 -Wall -Wextra -Wpedantic -Werror \
-    "$ROOT/tests/ship_deck_model_test.cpp" -o "$OUT"
-"$OUT"
-printf '%s\n' 'Ship-deck model tests: PASS (5 scenarios)'
+FLAGS="-std=c++23 -Wall -Wextra -Wpedantic -Werror"
+
+"$CXX" $FLAGS "$ROOT/tests/ship_deck_model_test.cpp" -o "${TMPDIR:-/tmp}/grand-adventure-deck-tests"
+"${TMPDIR:-/tmp}/grand-adventure-deck-tests"
+
+"$CXX" $FLAGS "$ROOT/tests/ship_interaction_test.cpp" -o "${TMPDIR:-/tmp}/grand-adventure-interaction-tests"
+"${TMPDIR:-/tmp}/grand-adventure-interaction-tests"
+
+printf '%s\n' 'Ship-deck logic tests: PASS (10 scenarios across 2 test programs)'
