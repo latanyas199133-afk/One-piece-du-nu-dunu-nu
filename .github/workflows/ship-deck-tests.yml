@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Check player-data safety source patterns
+        run: python3 tests/check_player_data_safety.py
       - name: Show compiler version
         run: c++ --version
       - name: Run all ship-deck logic tests
