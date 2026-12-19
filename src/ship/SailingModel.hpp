@@ -64,8 +64,10 @@ inline constexpr float kSailingTurnRate = 90.0f;
         0.0f,
         kMaxSailingSpeed
     );
+    const float rawHeading =
+        state.headingDegrees + steering * kSailingTurnRate * dt;
     state.headingDegrees = std::fmod(
-        state.headingDegrees + steering * kSailingTurnRate * dt + 360.0f,
+        std::fmod(rawHeading, 360.0f) + 360.0f,
         360.0f
     );
     state.distanceTravelled += state.speed * dt;
