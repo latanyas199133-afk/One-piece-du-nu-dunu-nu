@@ -10,11 +10,12 @@ Last reviewed: 2026-12-19
 - [x] Minimal Geode entry point exists in `src/main.cpp`.
 - [x] Offline-first architecture and first ship-deck slice are documented.
 - [x] Engine-independent ship-deck movement/bounds model implemented in `src/ship/DeckModel.hpp`.
-- [x] Five deterministic movement/bounds test scenarios pass using `sh tests/run_ship_deck_tests.sh`.
+- [x] Engine-independent proximity interaction model implemented in `src/ship/Interaction.hpp`.
+- [x] Ten deterministic logic scenarios pass across two C++ test programs using `sh tests/run_ship_deck_tests.sh`.
 - [ ] Geode SDK/toolchain configured and build verified.
 - [ ] Ship-deck scene implemented and connected to Geometry Dash.
 - [ ] Player input wired to the movement model.
-- [ ] One interactable object implemented.
+- [ ] Interaction prompt rendered in-game and action connected to a real object.
 - [ ] Target-device install and gameplay playtest completed.
 
 ## Active milestone: ship-deck prototype
@@ -31,16 +32,17 @@ Acceptance checks:
 
 ## Verification notes
 
-- The first isolated gameplay-logic component is implemented: validated deck bounds, position clamping, normalized diagonal movement, and safe handling of invalid movement inputs.
-- The standalone C++ test runner compiled with `-std=c++23 -Wall -Wextra -Wpedantic -Werror` and passed all five test scenarios.
-- This is tested movement logic, not yet a player character or playable ship scene. No Geode SDK build, packaged `.geode`, device installation, or in-game playtest has been run or verified in this environment.
+- The movement model provides validated deck bounds, position clamping, normalized diagonal movement, and safe handling of invalid movement inputs.
+- The interaction model determines when a player is close enough to a target to see its prompt and whether an interact press should activate it. It is deliberately separate from UI and scene code.
+- The standalone test runner compiled both C++ test programs with `-std=c++23 -Wall -Wextra -Wpedantic -Werror` and passed all ten scenarios.
+- These are tested gameplay-logic components, not yet a player character or playable ship scene. No Geode SDK build, packaged `.geode`, device installation, or in-game playtest has been run or verified in this environment.
 - The current manifest targets Geometry Dash 2.2091 and Geode v5.0.0. Confirm those versions against the actual target installation and SDK before changing them.
-- Official Geode documentation confirms the framework's class-modification pattern, but the scene/input APIs for this project's exact SDK target still need verification before wiring the scene.
+- Verify the exact scene/input APIs for the target SDK before wiring UI and player controls.
 
 ## Next engineering steps
 
 1. Confirm target Geometry Dash version/platform and matching Geode SDK/toolchain.
 2. Verify the exact scene, input, and node APIs available in that SDK.
 3. Connect the tested movement model to a small ship-deck scene and visible player marker.
-4. Add the marked interactable and test scene re-entry/lifecycle behavior.
-5. Build and playtest on the target device before marking the slice tested.
+4. Render the marked interactable prompt and connect its activation to a real in-scene action.
+5. Test scene re-entry/lifecycle behavior, then build and playtest on the target device.
