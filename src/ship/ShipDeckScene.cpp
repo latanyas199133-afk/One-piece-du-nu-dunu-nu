@@ -3,6 +3,7 @@
 #include <Geode/modify/MenuLayer.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 
 #include "DeckFrame.hpp"
@@ -46,6 +47,7 @@ public:
         };
 
         this->addChild(CCLayerColor::create(ccColor4B{15, 35, 51, 255}), -10);
+        this->buildOcean();
         this->buildDeck();
         this->buildControls();
 
@@ -189,6 +191,8 @@ public:
             );
         }
 
+        this->refreshOcean();
+
         if (m_sailingReadout) {
             char readout[96];
             std::snprintf(
@@ -230,6 +234,7 @@ private:
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
     CCLabelBMFont* m_sailingReadout = nullptr;
+    std::array<CCLayerColor*, 24> m_oceanWaves{};
     bool m_helmWasActivated = false;
 
     bool inside(CCPoint point, const Rect& rect) const {
@@ -288,6 +293,36 @@ private:
         if (!panel) return;
         panel->setPosition(x, y);
         this->addChild(panel, z);
+    }
+
+    void buildOcean() {
+        for (std::size_t i = 0; i < m_oceanWaves.size(); ++i) {
+            auto* wave = CCLayerColor::create(
+                ccColor4B{91, 176, 195, 185}, 30.0f, 3.0f
+            );
+            if (!wave) continue;
+            m_oceanWaves[i] = wave;
+            this->addChild(wave, -8);
+        }
+        this->refreshOcean();
+    }
+
+    void refreshOcean() {
+        const float width = std::max(1.0f, m_size.width + 30.0f);
+        const float offset = oceanWaveOffset(m_sailing.distanceTravelled);
+        for (std::size_t i = 0; i < m_oceanWaves.size(); ++i) {
+            auto* wave = m_oceanWaves[i];
+            if (!wave) continue;
+
+            const float rawX = std::fmod(
+                static_cast<float>(i) * 97.0f - offset + width,
+                width
+            );
+            const std::size_t row = i % 6;
+            const float inset = 24.0f + static_cast<float>(row % 3) * 22.0f;
+            const float y = row < 3 ? inset : m_size.height - inset;
+            wave->setPosition(rawX - 15.0f, y);
+        }
     }
 
     void buildDeck() {
