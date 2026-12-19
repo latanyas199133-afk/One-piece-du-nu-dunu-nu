@@ -3,8 +3,10 @@
 #include <Geode/modify/MenuLayer.hpp>
 
 #include <algorithm>
+#include <cstdio>
 
 #include "DeckFrame.hpp"
+#include "SailingModel.hpp"
 #include "TouchOwnership.hpp"
 
 using namespace geode;
@@ -80,6 +82,19 @@ public:
             this->addChild(m_prompt, 10);
         }
 
+        m_sailingReadout = CCLabelBMFont::create(
+            "ANCHORED  |  HEADING 0 deg  |  SPEED 0.0",
+            "bigFont.fnt"
+        );
+        if (m_sailingReadout) {
+            m_sailingReadout->setScale(0.32f);
+            m_sailingReadout->setPosition(
+                size.width * 0.5f,
+                size.height - 88.0f
+            );
+            this->addChild(m_sailingReadout, 10);
+        }
+
         // Standard all-at-once dispatch provides the complete active touch set,
         // allowing movement and INTERACT to be held by separate fingers.
         this->setTouchMode(kCCTouchesAllAtOnce);
@@ -135,21 +150,53 @@ public:
         m_player = frame.playerPosition;
         this->refreshPlayer();
 
+        if (frame.interaction.activated && !m_helmWasActivated) {
+            m_helmWasActivated = true;
+            m_sailing = setUnderway(m_sailing, !m_sailing.underway);
+            if (m_status) {
+                m_status->setString(
+                    m_sailing.underway
+                        ? "We're underway! Steer with the joystick."
+                        : "Anchored. Explore the deck!"
+                );
+            }
+        }
+        if (!frame.interaction.activated) m_helmWasActivated = false;
+
+        if (m_sailing.underway) {
+            const auto controls = evaluateTouchInput(m_input);
+            m_sailing = updateSailing(
+                m_sailing,
+                sailingInputFromJoystick(
+                    controls.movement.x,
+                    controls.movement.y
+                ),
+                std::clamp(dt, 0.0f, 0.05f)
+            );
+        }
+
         if (m_prompt) {
             m_prompt->setString(
                 frame.interaction.promptVisible
-                    ? "HELM IN RANGE - TAP INTERACT"
+                    ? (m_sailing.underway
+                        ? "HELM IN RANGE - TAP INTERACT TO ANCHOR"
+                        : "HELM IN RANGE - TAP INTERACT TO SAIL")
                     : ""
             );
         }
 
-        if (frame.interaction.activated && !m_helmWasActivated) {
-            m_helmWasActivated = true;
-            if (m_status) {
-                m_status->setString("Helm inspected! Sailing is our next milestone.");
-            }
+        if (m_sailingReadout) {
+            char readout[96];
+            std::snprintf(
+                readout,
+                sizeof(readout),
+                "%s  |  HEADING %.0f deg  |  SPEED %.1f",
+                m_sailing.underway ? "UNDERWAY" : "ANCHORED",
+                m_sailing.headingDegrees,
+                m_sailing.speed
+            );
+            m_sailingReadout->setString(readout);
         }
-        if (!frame.interaction.activated) m_helmWasActivated = false;
     }
 
 private:
@@ -165,6 +212,7 @@ private:
     Vec2 m_player{};
     Interactable m_helm{};
     TouchInputSample m_input{};
+    SailingState m_sailing{};
     TouchOwnership<CCTouch> m_touchOwners{};
     CCPoint m_joystickCenter{86.0f, 82.0f};
     CCPoint m_joystickPosition{86.0f, 82.0f};
@@ -177,6 +225,7 @@ private:
     CCLayerColor* m_joystickThumb = nullptr;
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
+    CCLabelBMFont* m_sailingReadout = nullptr;
     bool m_helmWasActivated = false;
 
     bool inside(CCPoint point, const Rect& rect) const {
