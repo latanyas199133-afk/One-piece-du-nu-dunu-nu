@@ -10,18 +10,20 @@ Last reviewed: 2026-12-19
 - [x] Helm interaction is connected to the in-memory sailing model. Interacting starts/stops sailing; while underway, the joystick controls throttle and steering, the player stays at the helm, and the HUD shows heading and speed.
 - [x] Sailing model handles acceleration, speed caps, heading wrap, invalid inputs, and capped frame deltas.
 - [x] Ocean wave visuals have been added as lightweight 2D streaks that drift based on voyage distance.
-- [x] A deterministic in-memory voyage map tracks ship world coordinates, clamps navigation to world bounds, calculates distance to a fixed East Blue Island destination, and detects arrival within a defined radius.
+- [x] A deterministic in-memory voyage map tracks ship world coordinates, clamps navigation to world bounds, calculates distance to a fixed East Blue Island destination, and detects arrival.
 - [x] Explicit helm interaction docks the anchored ship only after it reaches the destination radius; the in-memory docked state preserves the ship's exact world position.
-- [ ] A player-visible map/route selector, docking animation, island landing transition, and island exploration are not implemented yet. Docking is not the same as landing.
-- [ ] No 3D world or 3D rendering has been implemented. Current scene is 2D.
+- [x] First-island logic model supports entry only when the ship is docked and anchored, bounded walking, a nearby landmark interaction, and returning to the ship. All state remains in memory.
+- [ ] The island model is not yet connected to a rendered island scene or ship-deck transition button. The player cannot yet visually land or explore it in-game.
+- [ ] A player-visible map/route selector and docking animation are not implemented yet.
+- [ ] No 3D world or 3D rendering has been implemented. Current scenes are 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
 
-## Latest verified CI
+## Latest verification
 
-- Android arm64 build passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092150); the .geode artifact was uploaded. This proves compilation/package only, not device installation, runtime behavior, or data safety.
-- Logic tests and the player-data source-pattern guard passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092195).
-- The test runner reports 52 scenarios across 7 test programs, including 11 voyage-map scenarios for travel and docking.
-- The sailing scene, ocean effects, and destination-arrival HUD compiled successfully for Android arm64. Real-device behavior remains untested.
+- The previous Android arm64 build and logic CI passed on commit b6105eef1b9be87d49520fdea04058e6cc2a451b (workflow run 50459374432 for Android build; 50459374409 for logic tests).
+- The first-island model is a new change and is awaiting CI. Do not treat the previous build as verification of this new code.
+- The logic test suite now contains 60 scenarios across 8 test programs when the new island tests pass.
+- Real-device behavior remains untested.
 
 ## Player-data safety
 
@@ -39,6 +41,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Build a compact first island scene and a tested ship-to-island transition from the docked state.
-2. Add one island interaction, then a return-to-ship path.
+1. Connect the first-island model to a rendered island scene and gate the ship-to-island transition on the docked state.
+2. Add the landmark prompt/interaction to the scene, then implement a visible return-to-ship path.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
