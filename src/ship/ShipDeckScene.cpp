@@ -71,7 +71,7 @@ public:
         m_prompt = CCLabelBMFont::create("", "bigFont.fnt");
         if (m_prompt) {
             m_prompt->setScale(0.38f);
-            m_prompt->setPosition(size.width * 0.5f, 92.0f);
+            m_prompt->setPosition(size.width * 0.5f, size.height - 64.0f);
             this->addChild(m_prompt, 10);
         }
 
@@ -133,7 +133,7 @@ public:
             m_player,
             m_input,
             190.0f,
-            dt,
+            std::clamp(dt, 0.0f, 0.05f),
             m_bounds,
             m_helm
         );
