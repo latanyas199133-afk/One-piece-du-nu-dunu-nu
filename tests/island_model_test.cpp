@@ -83,6 +83,31 @@ int main() {
     expect(!outsideRange.landmarkInspected,
         "landmark cannot activate from outside interaction range");
 
+
+    island.playerPosition = kFirstIslandSeaShell.position;
+    auto shellBeforeSign = island;
+    shellBeforeSign.landmarkInspected = false;
+    shellBeforeSign.seaShellCollected = false;
+    shellBeforeSign = collectSeaShell(shellBeforeSign, true);
+    expect(!shellBeforeSign.seaShellCollected,
+        "sea shell discovery is gated until the island sign is inspected");
+
+    island.landmarkInspected = true;
+    island.seaShellCollected = false;
+    auto shellOutOfRange = island;
+    shellOutOfRange.playerPosition = {36.0f, 52.0f};
+    shellOutOfRange = collectSeaShell(shellOutOfRange, true);
+    expect(!shellOutOfRange.seaShellCollected,
+        "sea shell cannot be collected from outside its interaction range");
+
+    island.playerPosition = kFirstIslandSeaShell.position;
+    island = collectSeaShell(island, true);
+    expect(island.seaShellCollected,
+        "inspecting the sign unlocks a nearby one-time sea shell discovery");
+    island = collectSeaShell(island, true);
+    expect(island.seaShellCollected,
+        "sea shell discovery remains collected after repeat interaction");
+
     island.playerPosition = kFirstIslandNpc.position;
     island = interactWithVillageNpc(island, true);
     expect(island.villageNpcMet && !island.supplyQuestAccepted,
@@ -122,5 +147,5 @@ int main() {
         island.supplyQuestCompleted,
         "return path exits island while preserving in-memory visit and quest state");
 
-    std::cout << "Island model tests: PASS (21 scenarios)\n";
+    std::cout << "Island model tests: PASS (25 scenarios)\n";
 }
