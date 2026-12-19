@@ -139,9 +139,13 @@ public:
     }
 
     void update(float dt) override {
+        auto deckInput = m_input;
+        // While underway, the joystick belongs to the helm, not the walking
+        // controller. Keep INTERACT available so the player can anchor again.
+        if (m_sailing.underway) deckInput.joystickActive = false;
         const auto frame = updateDeckFrame(
             m_player,
-            m_input,
+            deckInput,
             190.0f,
             std::clamp(dt, 0.0f, 0.05f),
             m_bounds,
