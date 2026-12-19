@@ -685,7 +685,7 @@ public:
                 } else if (m_status &&
                     m_state.supplyQuestCompleted != beforeNpc.supplyQuestCompleted) {
                     m_status->setString(
-                        "Quest complete! The village sailor thanks you."
+                        "Quest complete! You earned 50 berries."
                     );
                 } else {
                     const auto beforeCache = m_state;
