@@ -19,6 +19,14 @@ bool near(float a, float b, float epsilon = 0.001f) {
 }
 
 int main() {
+    expect(near(oceanWaveOffset(0.0f), 0.0f),
+        "ocean waves begin at a stable offset");
+    expect(near(oceanWaveOffset(42.0f / kOceanWaveDriftPerDistance), 0.0f),
+        "ocean wave drift wraps at its spacing");
+    expect(near(oceanWaveOffset(-1.0f), 0.0f) &&
+        near(oceanWaveOffset(NAN), 0.0f),
+        "invalid voyage distance produces a safe neutral wave offset");
+
     const auto helmInput = sailingInputFromJoystick(0.7f, 0.4f);
     expect(near(helmInput.steering, 0.7f) && near(helmInput.throttle, 0.4f),
         "helm maps horizontal joystick to steering and vertical to throttle");
@@ -74,5 +82,5 @@ int main() {
     expect(moving.speed >= 0.0f && moving.speed <= kMaxSailingSpeed,
         "reverse throttle cannot create negative speed");
 
-    std::cout << "Sailing model tests: PASS (12 scenarios)\n";
+    std::cout << "Sailing model tests: PASS (15 scenarios)\n";
 }
