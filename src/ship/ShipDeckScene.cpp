@@ -595,6 +595,17 @@ public:
             this->addChild(m_cache, 4);
         }
 
+        m_shell = CCLayerColor::create(
+            ccColor4B{225, 235, 229, 255}, 18.0f, 12.0f
+        );
+        if (m_shell) {
+            m_shell->setPosition(
+                kFirstIslandSeaShell.position.x * m_scaleX - 9.0f,
+                kFirstIslandSeaShell.position.y * m_scaleY - 6.0f
+            );
+            this->addChild(m_shell, 4);
+        }
+
         m_status = CCLabelBMFont::create(
             "EAST BLUE ISLAND - Explore the shore!", "bigFont.fnt"
         );
@@ -702,10 +713,19 @@ public:
                             m_status->setString(
                                 "Sign: The village is just beyond the palms!"
                             );
-                        } else if (m_status) {
-                            m_status->setString(
-                                "Move closer to the sailor, cache, or old sign."
-                            );
+                        } else {
+                            const auto beforeShell = m_state;
+                            m_state = collectSeaShell(m_state, true);
+                            if (m_status && m_state.seaShellCollected !=
+                                beforeShell.seaShellCollected) {
+                                m_status->setString(
+                                    "Discovery: You found a pearly sea shell!"
+                                );
+                            } else if (m_status) {
+                                m_status->setString(
+                                    "Move closer to the sailor, cache, sign, or shell."
+                                );
+                            }
                         }
                     }
                 }
@@ -757,6 +777,7 @@ private:
     CCLayerColor* m_sign = nullptr;
     CCLayerColor* m_npc = nullptr;
     CCLayerColor* m_cache = nullptr;
+    CCLayerColor* m_shell = nullptr;
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
     CCLabelBMFont* m_questReadout = nullptr;
