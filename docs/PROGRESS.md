@@ -14,12 +14,15 @@ Last reviewed: 2026-12-19
 - [x] Engine-independent virtual joystick input model implemented in `src/ship/TouchInput.hpp` with deadzone, analog magnitude, and circular clamping.
 - [x] Integrated ship-deck frame update implemented in `src/ship/DeckFrame.hpp`; it applies input, bounded movement, then interaction evaluation in one deterministic step.
 - [x] Twenty deterministic logic scenarios are covered across four C++ test programs.
-- [x] GitHub Actions workflow added at `.github/workflows/ship-deck-tests.yml` to run the complete C++23 logic suite on pushes and pull requests; first CI run is pending.
+- [x] GitHub Actions workflow at `.github/workflows/ship-deck-tests.yml` runs the complete C++23 logic suite on pushes and pull requests; both initial CI runs passed.
+- [x] Android arm64 Geode build workflow added at `.github/workflows/android64-build.yml`, using the Geode SDK version declared in `mod.json`; first build result is pending.
 - [ ] Geode SDK/toolchain configured and Android arm64 build verified.
 - [x] First ship-deck scene prototype added in `src/ship/ShipDeckScene.cpp`, with a deck layout, player marker, helm marker, status text, and menu entry button.
 - [x] Cocos2d touch callbacks and visible joystick/interact/back controls wired to the integrated deck-frame update in source.
 - [x] Proximity prompt and helm-inspected response implemented in the scene source.
 - [ ] Scene compiles against the exact Android Geode v5.0.0 SDK and is verified in Geometry Dash.
+- [ ] Android arm64 CI build completes and uploads a `.geode` artifact.
+- [ ] Replace the current one-touch control handling with verified multi-touch input so movement and INTERACT can be used together.
 - [ ] Target-device install and gameplay playtest completed.
 
 ## Active milestone: ship-deck prototype
@@ -41,7 +44,8 @@ Acceptance checks:
 - The touch-input model converts virtual joystick coordinates to analog movement, applies a configurable deadzone, clamps diagonal input to a unit circle, and carries a separate interact-button state. It does not yet create visible touch controls or receive Android touch events.
 - The deck-frame model combines touch decoding, movement/bounds clamping, and proximity interaction in the correct frame order. Five focused integration scenarios cover movement, entering interaction range during movement, boundary clamping, idle input, and out-of-range interaction.
 - Earlier standalone movement and interaction test runs passed. The touch-input test was separately compiled and passed. The deck-frame test program compiled and passed locally with `-std=c++23 -Wall -Wextra -Wpedantic -Werror` (5/5 scenarios). The combined four-program runner has not yet been executed locally. A GitHub Actions workflow now runs all four programs on pushes and pull requests; its first result has not yet been checked.
-- The pure gameplay logic has focused test coverage, and a first Cocos2d ship-deck scene source has now been added. The scene has not been compiled against Geode, loaded in Geometry Dash, or playtested. No packaged `.geode`, device installation, or in-game runtime result has been verified.
+- The pure gameplay logic has focused test coverage, and a first Cocos2d ship-deck scene source has now been added. The four-program GitHub Actions suite completed successfully on two commits. The scene has not yet been compiled against Geode, loaded in Geometry Dash, or playtested. An Android64 build workflow was added, but its first result has not yet been confirmed. No installable `.geode`, device installation, or in-game runtime result has been verified.
+- Static review found the scene currently uses one-by-one touch dispatch and resets both joystick and interaction state on any touch end. This means simultaneous movement plus interaction is not supported yet; proper multi-touch dispatch is a required control fix before calling the mobile scene complete.
 - The manifest now targets Geometry Dash 2.2081 on Android (the user's stated Android 64-bit target); other platform entries remain at 2.2091. The manifest declares Geode v5.0.0. The Android launcher v1.7.2 release notes state that it corresponds to Geode v5.0.0 and marks GD 2.2081 as supported. Confirm the installed Geode loader version on the device before packaging or installing.
 - The scene prototype uses CCLayer touch callbacks, CCLayerColor panels, CCLabelBMFont labels, CCScene scene creation, and the Geode v5 `Button::createWithLabel` API. Relevant Cocos touch/layer declarations and the Geode Button declaration were inspected from the v5.0.0 source tag. This is API-source review, not a successful SDK compile.
 
@@ -50,6 +54,6 @@ Acceptance checks:
 1. Confirm the installed Geode loader version and configure the matching Android arm64 SDK/toolchain.
 2. Verify the exact scene, input, and node APIs available in that SDK.
 3. Verify the Android Geode v5.0.0 / Geometry Dash 2.2081 SDK headers and configure the arm64 build toolchain.
-4. Check the first GitHub Actions run of the four-program test suite and resolve any integration regressions.
-5. Build the scene with the user's exact Android arm64 Geode v5.0.0 / GD 2.2081 SDK toolchain; resolve compile errors before calling it playable.
+4. Check the Android64 Geode build workflow and resolve any SDK/API compile errors.
+5. Replace one-by-one touch handling with multi-touch handling and test joystick + INTERACT simultaneously.
 6. Install on the target device and verify menu entry, movement, deck boundaries, helm prompt, interaction, back navigation, and scene re-entry.
