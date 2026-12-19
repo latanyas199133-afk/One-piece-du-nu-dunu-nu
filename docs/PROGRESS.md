@@ -15,17 +15,17 @@ Last reviewed: 2026-12-19
 - [x] First-island logic model supports entry only when the ship is docked and anchored, bounded walking, a nearby landmark interaction, and returning to the ship. All state remains in memory.
 - [x] The docked ship deck now has a gated GO ASHORE control that opens a separate 2D East Blue Island scene; attempts before docking are rejected with a status message.
 - [x] The first island scene renders a lightweight shore, path, palms, player marker, landmark sign, INTERACT control, and return-to-ship control. Holding a touch on the shore walks the player within the tested island bounds.
+- [x] A first village quest now has a visible sailor and supply-cache marker: talk to the sailor, accept the cache request, inspect the cache, then return to the sailor. Quest state remains in memory only.
 - [x] Returning to the ship recreates the deck with the current in-memory voyage and sailing state; no persistence or native save access was added.
-- [ ] The new scene transition and touch behavior are awaiting the current Android build and CI checks; real-device behavior is not verified.
+- [ ] Multi-touch walking/interaction behavior, touch cancellation, scene re-entry, and real-device layout still need Android gameplay verification.
 - [ ] A player-visible map/route selector and docking animation are not implemented yet.
 - [ ] No 3D world or 3D rendering has been implemented. Current scenes are 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
 
 ## Latest verification
 
-- The previous Android arm64 build and logic CI passed on commit b6105eef1b9be87d49520fdea04058e6cc2a451b (workflow run 50459374432 for Android build; 50459374409 for logic tests).
-- The first-island model and scene transition are new changes. Logic CI and Android arm64 build for the current scene commit are still running; do not treat earlier build results as verification of this new code.
-- The logic test suite contains 60 scenarios across 8 test programs; the latest successful run for the model-only commit passed, while the scene commit's checks are pending.
+- On commit e7cfa283db19e18d5b096195d7d154e910bb2706, the Android arm64 Geode build passed (workflow run 50459875487) and the C++23 logic suite plus source-pattern guard passed (workflow run 50459875496). These checks cover the docked first-island scene before the new NPC quest slice.
+- The first-island NPC quest model now has 15 focused scenarios; the overall suite is updated to 67 scenarios across 8 test programs. CI for the NPC quest changes is pending and must pass before calling this slice build-verified.
 - Real-device behavior remains untested.
 
 ## Player-data safety
@@ -44,6 +44,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Connect the first-island model to a rendered island scene and gate the ship-to-island transition on the docked state.
-2. Add the landmark prompt/interaction to the scene, then implement a visible return-to-ship path.
+1. Verify the new NPC quest slice with logic CI and an Android arm64 build.
+2. Fix island touch ownership so ending one finger cannot cancel another finger's walking input; then validate scene lifecycle and responsive layout.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
