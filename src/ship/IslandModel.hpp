@@ -41,13 +41,13 @@ inline constexpr Interactable kFirstIslandSeaShell{
 // Island progress is intentionally in-memory only. No file or GD save access.
 [[nodiscard]] inline IslandState enterFirstIsland(
     const VoyageState& voyage,
-    const SailingState& sailing
+    const SailingState& sailing,
+    IslandState previousState = {}
 ) noexcept {
     if (!voyage.docked || sailing.underway) return {};
-    return {
-        .playerPosition = {160.0f, 110.0f},
-        .entered = true,
-    };
+    previousState.playerPosition = {160.0f, 110.0f};
+    previousState.entered = true;
+    return previousState;
 }
 
 [[nodiscard]] inline IslandState updateIslandPlayer(
