@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/Button.hpp>
+#include <Geode/modify/MenuLayer.hpp>
 
 #include <algorithm>
 
@@ -91,7 +92,7 @@ public:
         const auto point = touch->getLocation();
 
         if (this->inside(point, m_backRect)) {
-            CCDirector::sharedDirector()->replaceScene(MenuLayer::scene());
+            CCDirector::sharedDirector()->replaceScene(MenuLayer::scene(false));
             return true;
         }
 
