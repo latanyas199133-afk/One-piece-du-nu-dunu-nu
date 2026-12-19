@@ -45,7 +45,7 @@ int main() {
     expect(near(island.playerPosition.x, kFirstIslandBounds.right),
         "island movement is clamped to walkable bounds");
 
-    island.playerPosition = {160.0f, 184.0f};
+    island.playerPosition = kFirstIslandLandmark.position;
     island = inspectFirstIslandLandmark(island, false);
     expect(!island.landmarkInspected,
         "landmark does not activate without interaction input");
@@ -61,9 +61,40 @@ int main() {
     expect(!outsideRange.landmarkInspected,
         "landmark cannot activate from outside interaction range");
 
-    island = returnToShip(island);
-    expect(!island.entered && island.landmarkInspected,
-        "return path exits island while preserving current in-memory visit state");
+    island.playerPosition = kFirstIslandNpc.position;
+    island = interactWithVillageNpc(island, true);
+    expect(island.villageNpcMet && !island.supplyQuestAccepted,
+        "first NPC interaction introduces the village sailor");
 
-    std::cout << "Island model tests: PASS (8 scenarios)\n";
+    island = interactWithVillageNpc(island, true);
+    expect(island.supplyQuestAccepted,
+        "second NPC interaction accepts the supply-cache quest");
+
+    island.playerPosition = {36.0f, 52.0f};
+    island = collectSupplyCache(island, true);
+    expect(!island.supplyCacheFound,
+        "supply cache cannot be collected from outside its range");
+
+    island.playerPosition = kFirstIslandSupplyCache.position;
+    auto unaccepted = island;
+    unaccepted.supplyQuestAccepted = false;
+    unaccepted = collectSupplyCache(unaccepted, true);
+    expect(!unaccepted.supplyCacheFound,
+        "supply cache remains unavailable before quest acceptance");
+
+    island = collectSupplyCache(island, true);
+    expect(island.supplyCacheFound && !island.supplyQuestCompleted,
+        "accepted quest allows cache collection but not instant completion");
+
+    island.playerPosition = kFirstIslandNpc.position;
+    island = interactWithVillageNpc(island, true);
+    expect(island.supplyQuestCompleted,
+        "returning to the NPC with the cache completes the quest");
+
+    island = returnToShip(island);
+    expect(!island.entered && island.landmarkInspected &&
+        island.supplyQuestCompleted,
+        "return path exits island while preserving in-memory visit and quest state");
+
+    std::cout << "Island model tests: PASS (15 scenarios)\n";
 }
