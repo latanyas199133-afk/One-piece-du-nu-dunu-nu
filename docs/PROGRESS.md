@@ -17,6 +17,7 @@ Last reviewed: 2026-12-19
 - [x] The first island scene renders a lightweight shore, path, palms, player marker, landmark sign, INTERACT control, and return-to-ship control. Holding a touch on the shore walks the player within the tested island bounds.
 - [x] A first village quest now has a visible sailor and supply-cache marker: talk to the sailor, accept the cache request, inspect the cache, then return to the sailor. Quest state remains in memory only.
 - [x] A live quest tracker now displays the next objective at each stage: meet the sailor, accept the request, find the cache, return it, and quest complete. The island prompt now explains walking and marker interactions.
+- [x] Completing the first village quest grants 50 berries in the in-memory island state. The reward is one-time only; repeated NPC interactions cannot duplicate it. No currency or quest progress is written to disk.
 - [x] Returning to the ship recreates the deck with the current in-memory voyage and sailing state; no persistence or native save access was added.
 - [ ] Multi-touch walking/interaction behavior, touch cancellation, scene re-entry, and real-device layout still need Android gameplay verification.
 - [ ] A player-visible map/route selector and docking animation are not implemented yet.
@@ -26,9 +27,9 @@ Last reviewed: 2026-12-19
 ## Latest verification
 
 - On commit e7cfa283db19e18d5b096195d7d154e910bb2706, the Android arm64 Geode build passed (workflow run 50459875487) and the C++23 logic suite plus source-pattern guard passed (workflow run 50459875496). These checks cover the docked first-island scene before the new NPC quest slice.
-- The first-island NPC quest model now has 20 focused scenarios; the overall suite is updated to 72 scenarios across 8 test programs. Logic CI and the source-pattern guard passed on commit 3081ee3bdac5f7bf5120821b2740306fbe8e1e67 (run 50460174911).
-- The Android arm64 Geode build passed on commit 3081ee3bdac5f7bf5120821b2740306fbe8e1e67 (run 50460174938), which includes the NPC quest and independent island walking-touch ownership.
-- The live quest tracker UI and its objective-stage tests are newer changes; their logic and Android workflows are currently pending on commit 1866ef62e978e1b8f4e463c9051b08e97558f2ba.
+- The first-island NPC quest model now has 21 focused scenarios; the overall suite is updated to 73 scenarios across 8 test programs.
+- Logic CI and the player-data source-pattern guard passed for the quest tracker and reward test suite on commit b83f11d1cd10be5c808bd383a22ddc7825a07f76 (run 50460625907). An earlier intermediate reward commit had an outdated expected tracker string; the test was corrected and the later full-suite run passed.
+- The Android arm64 Geode build passed on commit 3081ee3bdac5f7bf5120821b2740306fbe8e1e67 (run 50460174938), which includes the NPC quest and independent island walking-touch ownership. Android builds for the later quest tracker/reward changes are still running; latest scene code is commit 27472ad260ea0e2fcfbac5760ffe68513dfe5fa2.
 - Real-device behavior remains untested.
 
 ## Player-data safety
@@ -47,6 +48,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Finish CI verification for the live quest tracker and objective-stage tests.
-2. Add one small island discovery or reward loop only after the quest tracker is verified; then validate scene lifecycle and responsive layout on a real Android device.
+1. Finish the Android arm64 build for the live quest tracker and 50-berry reward slice.
+2. Add one small island discovery activity only after this slice is verified; then validate scene lifecycle and responsive layout on a real Android device.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
