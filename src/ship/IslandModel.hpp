@@ -15,6 +15,7 @@ struct IslandState {
     bool supplyCacheFound = false;
     bool supplyQuestCompleted = false;
     int berries = 0;
+    bool seaShellCollected = false;
 };
 
 inline constexpr Bounds kFirstIslandBounds{
@@ -31,6 +32,10 @@ inline constexpr Interactable kFirstIslandNpc{
 inline constexpr Interactable kFirstIslandSupplyCache{
     {82.0f, 208.0f}, 34.0f,
     "A small supply cache is tucked beside the shore.", true
+};
+inline constexpr Interactable kFirstIslandSeaShell{
+    {270.0f, 82.0f}, 30.0f,
+    "A pearly sea shell rests in the sand.", true
 };
 
 // Island progress is intentionally in-memory only. No file or GD save access.
@@ -117,6 +122,19 @@ inline constexpr Interactable kFirstIslandSupplyCache{
         state.playerPosition, kFirstIslandSupplyCache, interactPressed
     );
     if (interaction.activated) state.supplyCacheFound = true;
+    return state;
+}
+
+[[nodiscard]] inline IslandState collectSeaShell(
+    IslandState state,
+    bool interactPressed
+) noexcept {
+    if (!state.entered || !state.landmarkInspected ||
+        state.seaShellCollected) return state;
+    const auto interaction = evaluateInteraction(
+        state.playerPosition, kFirstIslandSeaShell, interactPressed
+    );
+    if (interaction.activated) state.seaShellCollected = true;
     return state;
 }
 
