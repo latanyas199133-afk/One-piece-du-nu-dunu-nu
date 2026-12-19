@@ -25,7 +25,8 @@ Last reviewed: 2026-12-19
 ## Latest verification
 
 - On commit e7cfa283db19e18d5b096195d7d154e910bb2706, the Android arm64 Geode build passed (workflow run 50459875487) and the C++23 logic suite plus source-pattern guard passed (workflow run 50459875496). These checks cover the docked first-island scene before the new NPC quest slice.
-- The first-island NPC quest model now has 15 focused scenarios; the overall suite is updated to 67 scenarios across 8 test programs. CI for the NPC quest changes is pending and must pass before calling this slice build-verified.
+- The first-island NPC quest model now has 15 focused scenarios; the overall suite is updated to 67 scenarios across 8 test programs. Logic CI passed on the NPC quest scene commit (run 50460109844) and the subsequent progress-ledger commit (run 50460124207), including the source-pattern guard.
+- The NPC quest's Android arm64 build is still running on commit ad46df1c4373dffc260395ebddbec42f8b88cfe0. The newer walking-touch ownership change is awaiting both CI workflows on commit a77adf1aaec0318262e9acfd527639d32d623b98.
 - Real-device behavior remains untested.
 
 ## Player-data safety
@@ -45,5 +46,5 @@ The source guard and source review are not proof of absolute safety. The mod has
 ## Next vertical slice
 
 1. Verify the new NPC quest slice with logic CI and an Android arm64 build.
-2. Fix island touch ownership so ending one finger cannot cancel another finger's walking input; then validate scene lifecycle and responsive layout.
+2. Finish CI verification for independent island walking-touch ownership, then validate scene lifecycle and responsive layout on a real Android device.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
