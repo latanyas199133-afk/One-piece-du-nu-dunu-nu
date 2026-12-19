@@ -11,7 +11,8 @@ Last reviewed: 2026-12-19
 - [x] Sailing model handles acceleration, speed caps, heading wrap, invalid inputs, and capped frame deltas.
 - [x] Ocean wave visuals have been added as lightweight 2D streaks that drift based on voyage distance.
 - [x] A deterministic in-memory voyage map tracks ship world coordinates, clamps navigation to world bounds, calculates distance to a fixed East Blue Island destination, and detects arrival within a defined radius.
-- [ ] A player-visible map/route selector, docking animation, island landing transition, and island exploration are not implemented yet. Arrival detection is not the same as docking or landing.
+- [x] Explicit helm interaction docks the anchored ship only after it reaches the destination radius; the in-memory docked state preserves the ship's exact world position.
+- [ ] A player-visible map/route selector, docking animation, island landing transition, and island exploration are not implemented yet. Docking is not the same as landing.
 - [ ] No 3D world or 3D rendering has been implemented. Current scene is 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
 
@@ -19,7 +20,7 @@ Last reviewed: 2026-12-19
 
 - Android arm64 build passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092150); the .geode artifact was uploaded. This proves compilation/package only, not device installation, runtime behavior, or data safety.
 - Logic tests and the player-data source-pattern guard passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092195).
-- The test runner reports 49 scenarios across 7 test programs, including 8 voyage-map scenarios.
+- The test runner reports 52 scenarios across 7 test programs, including 11 voyage-map scenarios for travel and docking.
 - The sailing scene, ocean effects, and destination-arrival HUD compiled successfully for Android arm64. Real-device behavior remains untested.
 
 ## Player-data safety
@@ -38,7 +39,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Add an explicit anchor/dock interaction and ensure it cannot accidentally reset the voyage position.
-2. Build a compact first island scene and a tested ship-to-island transition.
-3. Add one island interaction, then a return-to-ship path.
-4. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
+1. Build a compact first island scene and a tested ship-to-island transition from the docked state.
+2. Add one island interaction, then a return-to-ship path.
+3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
