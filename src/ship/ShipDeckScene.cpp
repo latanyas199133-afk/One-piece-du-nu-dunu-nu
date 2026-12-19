@@ -573,6 +573,28 @@ public:
             kFirstIslandLandmark.position.y * m_scaleY - 21.0f);
         this->addChild(m_sign, 3);
 
+        m_npc = CCLayerColor::create(
+            ccColor4B{66, 115, 173, 255}, 30.0f, 30.0f
+        );
+        if (m_npc) {
+            m_npc->setPosition(
+                kFirstIslandNpc.position.x * m_scaleX - 15.0f,
+                kFirstIslandNpc.position.y * m_scaleY - 15.0f
+            );
+            this->addChild(m_npc, 4);
+        }
+
+        m_cache = CCLayerColor::create(
+            ccColor4B{194, 151, 66, 255}, 28.0f, 22.0f
+        );
+        if (m_cache) {
+            m_cache->setPosition(
+                kFirstIslandSupplyCache.position.x * m_scaleX - 14.0f,
+                kFirstIslandSupplyCache.position.y * m_scaleY - 11.0f
+            );
+            this->addChild(m_cache, 4);
+        }
+
         m_status = CCLabelBMFont::create(
             "EAST BLUE ISLAND - Explore the shore!", "bigFont.fnt"
         );
@@ -629,12 +651,43 @@ public:
                 return;
             }
             if (this->inside(p, m_interactRect)) {
-                const auto result = inspectFirstIslandLandmark(m_state, true);
-                m_state = result;
-                if (m_status) {
-                    m_status->setString(m_state.landmarkInspected
-                        ? "Sign: The village is just beyond the palms!"
-                        : "Move closer to the old sign first.");
+                const auto beforeNpc = m_state;
+                m_state = interactWithVillageNpc(m_state, true);
+                if (m_status && m_state.villageNpcMet != beforeNpc.villageNpcMet) {
+                    m_status->setString(
+                        "Sailor: Please find my missing supply cache!"
+                    );
+                } else if (m_status &&
+                    m_state.supplyQuestAccepted != beforeNpc.supplyQuestAccepted) {
+                    m_status->setString(
+                        "Quest accepted: Find the gold supply cache."
+                    );
+                } else if (m_status &&
+                    m_state.supplyQuestCompleted != beforeNpc.supplyQuestCompleted) {
+                    m_status->setString(
+                        "Quest complete! The village sailor thanks you."
+                    );
+                } else {
+                    const auto beforeCache = m_state;
+                    m_state = collectSupplyCache(m_state, true);
+                    if (m_status && m_state.supplyCacheFound != beforeCache.supplyCacheFound) {
+                        m_status->setString(
+                            "Supply cache found! Return to the blue sailor."
+                        );
+                    } else {
+                        const auto beforeSign = m_state;
+                        m_state = inspectFirstIslandLandmark(m_state, true);
+                        if (m_status && m_state.landmarkInspected !=
+                            beforeSign.landmarkInspected) {
+                            m_status->setString(
+                                "Sign: The village is just beyond the palms!"
+                            );
+                        } else if (m_status) {
+                            m_status->setString(
+                                "Move closer to the sailor, cache, or old sign."
+                            );
+                        }
+                    }
                 }
                 continue;
             }
@@ -671,6 +724,8 @@ private:
     bool m_walking = false;
     CCLayerColor* m_player = nullptr;
     CCLayerColor* m_sign = nullptr;
+    CCLayerColor* m_npc = nullptr;
+    CCLayerColor* m_cache = nullptr;
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
     Rect m_interactRect{};
