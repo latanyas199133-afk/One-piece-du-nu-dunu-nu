@@ -84,6 +84,24 @@ inline constexpr Interactable kFirstIslandSupplyCache{
     return state;
 }
 
+[[nodiscard]] inline const char* firstIslandQuestObjective(
+    const IslandState& state
+) noexcept {
+    if (state.supplyQuestCompleted) {
+        return "QUEST COMPLETE: East Blue supplies recovered!";
+    }
+    if (state.supplyCacheFound) {
+        return "QUEST: Return the gold cache to the sailor.";
+    }
+    if (state.supplyQuestAccepted) {
+        return "QUEST: Find the gold supply cache.";
+    }
+    if (state.villageNpcMet) {
+        return "QUEST: Ask the sailor about the missing supplies.";
+    }
+    return "QUEST: Talk to the village sailor.";
+}
+
 [[nodiscard]] inline IslandState collectSupplyCache(
     IslandState state,
     bool interactPressed
