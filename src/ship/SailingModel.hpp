@@ -21,6 +21,19 @@ inline constexpr float kMaxSailingSpeed = 120.0f;
 inline constexpr float kSailingAcceleration = 30.0f;
 inline constexpr float kSailingTurnRate = 90.0f;
 
+// The deck joystick becomes a helm when sailing: horizontal input steers,
+// vertical input controls throttle. Invalid values become neutral input.
+[[nodiscard]] inline SailingInput sailingInputFromJoystick(
+    float horizontal,
+    float vertical
+) noexcept {
+    if (!std::isfinite(horizontal) || !std::isfinite(vertical)) return {};
+    return {
+        std::clamp(vertical, -1.0f, 1.0f),
+        std::clamp(horizontal, -1.0f, 1.0f)
+    };
+}
+
 // Starting/stopping sailing changes only this in-memory model. It performs no
 // file I/O and deliberately has no dependency on Geometry Dash save systems.
 [[nodiscard]] inline SailingState setUnderway(
