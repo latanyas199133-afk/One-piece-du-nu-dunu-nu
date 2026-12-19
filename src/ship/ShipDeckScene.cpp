@@ -8,6 +8,7 @@
 #include <cstdio>
 
 #include "DeckFrame.hpp"
+#include "IslandModel.hpp"
 #include "SailingModel.hpp"
 #include "TouchOwnership.hpp"
 #include "VoyageMap.hpp"
@@ -16,6 +17,8 @@ using namespace geode;
 using namespace cocos2d;
 
 namespace grand_adventure::ship {
+
+void openFirstIsland(VoyageState voyage, SailingState sailing);
 
 class ShipDeckLayer final : public CCLayer {
 public:
@@ -27,6 +30,15 @@ public:
         }
         CC_SAFE_DELETE(layer);
         return nullptr;
+    }
+
+    static ShipDeckLayer* create(VoyageState voyage, SailingState sailing) {
+        auto* layer = create();
+        if (layer) {
+            layer->m_voyage = voyage;
+            layer->m_sailing = sailing;
+        }
+        return layer;
     }
 
     bool init() override {
@@ -281,6 +293,7 @@ private:
     float m_joystickRadius = 58.0f;
     Rect m_interactRect{};
     Rect m_backRect{};
+    Rect m_landRect{};
     CCLayerColor* m_playerMarker = nullptr;
     CCLayerColor* m_helmMarker = nullptr;
     CCLayerColor* m_joystickBase = nullptr;
@@ -304,6 +317,15 @@ private:
 
         if (this->inside(point, m_backRect)) {
             CCDirector::sharedDirector()->replaceScene(MenuLayer::scene(false));
+            return true;
+        }
+
+        if (this->inside(point, m_landRect)) {
+            if (m_voyage.docked && !m_sailing.underway) {
+                openFirstIsland(m_voyage, m_sailing);
+            } else if (m_status) {
+                m_status->setString("Reach East Blue Island and dock first!");
+            }
             return true;
         }
 
@@ -444,6 +466,22 @@ private:
             this->addChild(interactLabel, 9);
         }
 
+        m_landRect = {
+            m_size.width - 142.0f, m_size.height - 132.0f,
+            m_size.width - 24.0f, m_size.height - 82.0f
+        };
+        addPanel(ccColor4B{58, 128, 75, 235}, m_landRect.left, m_landRect.bottom,
+            m_landRect.right - m_landRect.left, m_landRect.top - m_landRect.bottom, 8);
+        auto landLabel = CCLabelBMFont::create("GO ASHORE", "bigFont.fnt");
+        if (landLabel) {
+            landLabel->setScale(0.34f);
+            landLabel->setPosition(
+                (m_landRect.left + m_landRect.right) * 0.5f,
+                (m_landRect.bottom + m_landRect.top) * 0.5f
+            );
+            this->addChild(landLabel, 9);
+        }
+
         m_backRect = {
             m_size.width - 96.0f, m_size.height - 64.0f,
             m_size.width - 18.0f, m_size.height - 18.0f
@@ -480,6 +518,199 @@ private:
         }
     }
 };
+
+
+class FirstIslandLayer final : public CCLayer {
+public:
+    static FirstIslandLayer* create(VoyageState voyage, SailingState sailing) {
+        auto* layer = new FirstIslandLayer();
+        if (layer && layer->initWithState(voyage, sailing)) {
+            layer->autorelease();
+            return layer;
+        }
+        CC_SAFE_DELETE(layer);
+        return nullptr;
+    }
+
+    bool initWithState(VoyageState voyage, SailingState sailing) {
+        if (!CCLayer::init()) return false;
+        m_voyage = voyage;
+        m_sailing = sailing;
+        m_state = enterFirstIsland(voyage, sailing);
+        if (!m_state.entered) return false;
+        m_size = CCDirector::sharedDirector()->getWinSize();
+
+        this->addChild(CCLayerColor::create(ccColor4B{79, 151, 92, 255}), -5);
+        this->panel(ccColor4B{191, 164, 111, 255},
+            m_size.width * 0.30f, 0.0f, m_size.width * 0.40f, m_size.height, -3);
+        this->panel(ccColor4B{125, 95, 58, 255},
+            m_size.width * 0.46f, m_size.height * 0.34f,
+            m_size.width * 0.08f, m_size.height * 0.34f, -2);
+
+        // Simple stylized palms and a sign make the landing visibly distinct
+        // from the ship deck while keeping the scene lightweight for Android.
+        for (int i = 0; i < 4; ++i) {
+            const float x = m_size.width * (0.12f + 0.24f * i);
+            this->panel(ccColor4B{105, 71, 42, 255}, x,
+                m_size.height * 0.55f, 9.0f, 52.0f, 1);
+            this->panel(ccColor4B{34, 111, 58, 255}, x - 19.0f,
+                m_size.height * 0.55f + 35.0f, 48.0f, 25.0f, 2);
+        }
+
+        m_player = CCLayerColor::create(
+            ccColor4B{255, 224, 104, 255}, 24.0f, 24.0f
+        );
+        if (!m_player) return false;
+        this->addChild(m_player, 5);
+
+        m_sign = CCLayerColor::create(
+            ccColor4B{105, 61, 34, 255}, 26.0f, 42.0f
+        );
+        if (!m_sign) return false;
+        m_sign->setPosition(m_size.width * 0.5f - 13.0f,
+            m_size.height * 0.72f);
+        this->addChild(m_sign, 3);
+
+        m_status = CCLabelBMFont::create(
+            "EAST BLUE ISLAND - Explore the shore!", "bigFont.fnt"
+        );
+        if (m_status) {
+            m_status->setScale(0.38f);
+            m_status->setPosition(m_size.width * 0.5f, m_size.height - 34.0f);
+            this->addChild(m_status, 10);
+        }
+        m_prompt = CCLabelBMFont::create(
+            "HOLD THE SHORE TO WALK  |  TAP INTERACT NEAR THE SIGN",
+            "bigFont.fnt"
+        );
+        if (m_prompt) {
+            m_prompt->setScale(0.29f);
+            m_prompt->setPosition(m_size.width * 0.5f, m_size.height - 62.0f);
+            this->addChild(m_prompt, 10);
+        }
+
+        const float bottom = 24.0f;
+        m_interactRect = {m_size.width - 142.0f, bottom,
+            m_size.width - 24.0f, bottom + 54.0f};
+        m_returnRect = {24.0f, bottom, 142.0f, bottom + 54.0f};
+        this->panel(ccColor4B{43, 112, 91, 235}, m_interactRect.left,
+            m_interactRect.bottom, 118.0f, 54.0f, 8);
+        this->panel(ccColor4B{126, 51, 51, 235}, m_returnRect.left,
+            m_returnRect.bottom, 118.0f, 54.0f, 8);
+        this->label("INTERACT", m_interactRect, 0.36f);
+        this->label("TO SHIP", m_returnRect, 0.38f);
+
+        this->setTouchMode(kCCTouchesAllAtOnce);
+        this->setTouchPriority(-500);
+        this->setTouchEnabled(true);
+        this->scheduleUpdateWithPriority(0);
+        this->refreshPlayer();
+        return true;
+    }
+
+    void update(float dt) override {
+        if (m_walking) {
+            m_state = updateIslandPlayer(m_state, m_direction,
+                std::clamp(dt, 0.0f, 0.05f));
+            this->refreshPlayer();
+        }
+    }
+
+    void ccTouchesBegan(CCSet* touches, CCEvent*) override {
+        if (!touches) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            auto* touch = static_cast<CCTouch*>(*it);
+            if (!touch) continue;
+            const auto p = touch->getLocation();
+            if (this->inside(p, m_returnRect)) {
+                this->returnToShipScene();
+                return;
+            }
+            if (this->inside(p, m_interactRect)) {
+                const auto result = inspectFirstIslandLandmark(m_state, true);
+                m_state = result;
+                if (m_status) {
+                    m_status->setString(m_state.landmarkInspected
+                        ? "Sign: The village is just beyond the palms!"
+                        : "Move closer to the old sign first.");
+                }
+                continue;
+            }
+            m_direction = {
+                p.x - (m_state.playerPosition.x + m_origin.x),
+                p.y - (m_state.playerPosition.y + m_origin.y)
+            };
+            const float length = std::hypot(m_direction.x, m_direction.y);
+            if (length > 0.001f) {
+                m_direction.x /= length;
+                m_direction.y /= length;
+                m_walking = true;
+            }
+        }
+    }
+
+    void ccTouchesEnded(CCSet*, CCEvent*) override { m_walking = false; }
+    void ccTouchesCancelled(CCSet*, CCEvent*) override { m_walking = false; }
+
+private:
+    VoyageState m_voyage{};
+    SailingState m_sailing{};
+    IslandState m_state{};
+    CCSize m_size{};
+    CCPoint m_origin{};
+    Vec2 m_direction{};
+    bool m_walking = false;
+    CCLayerColor* m_player = nullptr;
+    CCLayerColor* m_sign = nullptr;
+    CCLabelBMFont* m_status = nullptr;
+    CCLabelBMFont* m_prompt = nullptr;
+    Rect m_interactRect{};
+    Rect m_returnRect{};
+
+    void panel(ccColor4B color, float x, float y, float w, float h, int z) {
+        auto* node = CCLayerColor::create(color, w, h);
+        if (!node) return;
+        node->setPosition(x, y);
+        this->addChild(node, z);
+    }
+    void label(const char* value, const Rect& rect, float scale) {
+        auto* node = CCLabelBMFont::create(value, "bigFont.fnt");
+        if (!node) return;
+        node->setScale(scale);
+        node->setPosition((rect.left + rect.right) * 0.5f,
+            (rect.bottom + rect.top) * 0.5f);
+        this->addChild(node, 9);
+    }
+    bool inside(CCPoint p, const Rect& r) const {
+        return p.x >= r.left && p.x <= r.right &&
+            p.y >= r.bottom && p.y <= r.top;
+    }
+    void refreshPlayer() {
+        if (!m_player) return;
+        m_player->setPosition(m_state.playerPosition.x - 12.0f,
+            m_state.playerPosition.y - 12.0f);
+    }
+    void returnToShipScene() {
+        m_state = returnToShip(m_state);
+        auto* scene = CCScene::create();
+        auto* deck = ShipDeckLayer::create(m_voyage, m_sailing);
+        if (!scene || !deck) return;
+        scene->addChild(deck);
+        CCDirector::sharedDirector()->replaceScene(scene);
+    }
+};
+
+void openFirstIsland(VoyageState voyage, SailingState sailing) {
+    auto* scene = CCScene::create();
+    auto* island = FirstIslandLayer::create(voyage, sailing);
+    if (!scene || !island) {
+        FLAlertLayer::create("Grand Adventure",
+            "The island could not be opened. Your voyage is unchanged.", "OK")->show();
+        return;
+    }
+    scene->addChild(island);
+    CCDirector::sharedDirector()->replaceScene(scene);
+}
 
 } // namespace grand_adventure::ship
 
