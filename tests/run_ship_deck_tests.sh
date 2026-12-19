@@ -10,4 +10,7 @@ FLAGS="-std=c++23 -Wall -Wextra -Wpedantic -Werror"
 "$CXX" $FLAGS "$ROOT/tests/ship_interaction_test.cpp" -o "${TMPDIR:-/tmp}/grand-adventure-interaction-tests"
 "${TMPDIR:-/tmp}/grand-adventure-interaction-tests"
 
-printf '%s\n' 'Ship-deck logic tests: PASS (10 scenarios across 2 test programs)'
+"$CXX" $FLAGS "$ROOT/tests/ship_touch_input_test.cpp" -o "${TMPDIR:-/tmp}/grand-adventure-touch-tests"
+"${TMPDIR:-/tmp}/grand-adventure-touch-tests"
+
+printf '%s\n' 'Ship-deck logic tests: PASS (15 scenarios across 3 test programs)'
