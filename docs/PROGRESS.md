@@ -14,6 +14,8 @@ Last reviewed: 2026-12-19
 - [x] Android64 build completed successfully for the all-at-once input and touch-ownership code on commit 12f8e1d65908ea0bd40eb153de449aa62b1942d6 (run 50457558970; artifact uploaded). A newer build including the safety-guard CI integration is still running.
 - [x] Expanded logic suite passed (27 scenarios across 5 test programs) on commit 9f606c658d062c0e6e9ca53af882db25247b3233 (run 50457716368), including the new player-data source-pattern guard.
 - [ ] Install/load on the target Android device and playtest menu entry, movement, bounds, simultaneous joystick + INTERACT, touch cancellation, back navigation, and scene re-entry.
+- [x] Added an engine-independent sailing physics model with throttle, steering, acceleration, speed cap, heading wrap, and frame-delta cap. It is not yet connected to the ship scene or player controls.
+- [x] Sailing model regression tests added; latest full suite passed 35 scenarios across 6 test programs on commit ed5b0b314a1746eb675ae63847ed924822955089 (run 50458183247).
 
 ## Active milestone: ship-deck prototype
 
