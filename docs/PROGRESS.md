@@ -10,16 +10,17 @@ Last reviewed: 2026-12-19
 - [x] Helm interaction is connected to the in-memory sailing model. Interacting starts/stops sailing; while underway, the joystick controls throttle and steering, the player stays at the helm, and the HUD shows heading and speed.
 - [x] Sailing model handles acceleration, speed caps, heading wrap, invalid inputs, and capped frame deltas.
 - [x] Ocean wave visuals have been added as lightweight 2D streaks that drift based on voyage distance.
-- [ ] Ship movement through a navigable world, destinations, docking, island landing, and island exploration are not implemented yet.
+- [x] A deterministic in-memory voyage map tracks ship world coordinates, clamps navigation to world bounds, calculates distance to a fixed East Blue Island destination, and detects arrival within a defined radius.
+- [ ] A player-visible map/route selector, docking animation, island landing transition, and island exploration are not implemented yet. Arrival detection is not the same as docking or landing.
 - [ ] No 3D world or 3D rendering has been implemented. Current scene is 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
 
 ## Latest verified CI
 
-- Android arm64 build passed on current HEAD c28a677d643289bb37c0151acf4e940bc652c4c2 (workflow run 50458792008); the .geode artifact was uploaded. This proves compilation/package only, not device installation, runtime behavior, or data safety.
-- Logic tests and the player-data source-pattern guard passed on current HEAD c28a677d643289bb37c0151acf4e940bc652c4c2 (workflow run 50458791994).
-- The test runner reports 41 scenarios across 6 test programs.
-- The ocean visual code itself was also covered by successful logic and Android workflows on its runtime commit lineage.
+- Android arm64 build passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092150); the .geode artifact was uploaded. This proves compilation/package only, not device installation, runtime behavior, or data safety.
+- Logic tests and the player-data source-pattern guard passed on commit 9c9a17567f102548f85b01eae497653e0fa6969b (workflow run 50459092195).
+- The test runner reports 49 scenarios across 7 test programs, including 8 voyage-map scenarios.
+- The sailing scene, ocean effects, and destination-arrival HUD compiled successfully for Android arm64. Real-device behavior remains untested.
 
 ## Player-data safety
 
@@ -37,7 +38,7 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Verify the latest ocean visuals with logic CI and Android arm64 build.
-2. Add a deterministic, bounded voyage map with at least one test destination.
-3. Make arrival/docking explicit and testable before attempting an island scene.
-4. Build a compact first island with one interaction only after sailing/navigation is stable.
+1. Add an explicit anchor/dock interaction and ensure it cannot accidentally reset the voyage position.
+2. Build a compact first island scene and a tested ship-to-island transition.
+3. Add one island interaction, then a return-to-ship path.
+4. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
