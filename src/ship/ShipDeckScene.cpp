@@ -173,15 +173,20 @@ public:
 
         if (frame.interaction.activated && !m_helmWasActivated) {
             m_helmWasActivated = true;
-            m_sailing = setUnderway(m_sailing, !m_sailing.underway);
-            if (m_status) {
-                m_status->setString(
-                    m_sailing.underway
-                        ? "We're underway! Steer with the joystick."
-                        : (m_voyage.destinationReached
-                            ? "Anchored near the island! Landing is next."
-                            : "Anchored. Explore the deck!")
-                );
+            if (m_voyage.destinationReached && !m_sailing.underway) {
+                m_voyage = dockAtDestination(m_voyage, m_sailing);
+                if (m_status) {
+                    m_status->setString("Ship docked at East Blue Island!");
+                }
+            } else {
+                m_sailing = setUnderway(m_sailing, !m_sailing.underway);
+                if (m_status) {
+                    m_status->setString(
+                        m_sailing.underway
+                            ? "We're underway! Steer with the joystick."
+                            : "Anchored. Explore the deck!"
+                    );
+                }
             }
         }
         if (!frame.interaction.activated) m_helmWasActivated = false;
@@ -216,7 +221,9 @@ public:
                 frame.interaction.promptVisible
                     ? (m_sailing.underway
                         ? "HELM IN RANGE - TAP INTERACT TO ANCHOR"
-                        : "HELM IN RANGE - TAP INTERACT TO SAIL")
+                        : (m_voyage.destinationReached
+                            ? "HELM IN RANGE - TAP INTERACT TO DOCK"
+                            : "HELM IN RANGE - TAP INTERACT TO SAIL"))
                     : ""
             );
         }
@@ -230,7 +237,8 @@ public:
                 sizeof(destinationText),
                 "EAST BLUE ISLAND  |  DIST %.0f  |  %s",
                 m_voyage.distanceToDestination,
-                m_voyage.destinationReached ? "IN ARRIVAL RANGE" : "AT SEA"
+                m_voyage.docked ? "DOCKED" :
+                    (m_voyage.destinationReached ? "ARRIVAL RANGE" : "AT SEA")
             );
             m_destinationReadout->setString(destinationText);
         }
