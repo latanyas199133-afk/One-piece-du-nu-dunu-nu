@@ -97,14 +97,18 @@ public:
         }
 
         if (this->inside(point, m_interactRect)) {
+            if (m_interactTouchOwner) return false;
+            m_interactTouchOwner = touch;
             m_input.interactPressed = true;
             return true;
         }
 
         const float dx = point.x - m_joystickCenter.x;
         const float dy = point.y - m_joystickCenter.y;
-        if (dx * dx + dy * dy <= m_joystickRadius * m_joystickRadius * 2.25f) {
-            m_joystickTouch = point;
+        if (!m_joystickTouchOwner &&
+            dx * dx + dy * dy <= m_joystickRadius * m_joystickRadius * 2.25f) {
+            m_joystickTouchOwner = touch;
+            m_joystickPosition = point;
             m_input.joystickActive = true;
             this->refreshJoystick();
             return true;
@@ -113,23 +117,17 @@ public:
     }
 
     void ccTouchMoved(CCTouch* touch, CCEvent*) override {
-        if (!touch || !m_input.joystickActive) return;
-        m_joystickTouch = touch->getLocation();
+        if (!touch || touch != m_joystickTouchOwner) return;
+        m_joystickPosition = touch->getLocation();
         this->refreshJoystick();
     }
 
-    void ccTouchEnded(CCTouch*, CCEvent*) override {
-        m_input.joystickActive = false;
-        m_input.interactPressed = false;
-        m_joystickTouch = m_joystickCenter;
-        this->refreshJoystick();
+    void ccTouchEnded(CCTouch* touch, CCEvent*) override {
+        this->releaseTouch(touch);
     }
 
-    void ccTouchCancelled(CCTouch*, CCEvent*) override {
-        m_input.joystickActive = false;
-        m_input.interactPressed = false;
-        m_joystickTouch = m_joystickCenter;
-        this->refreshJoystick();
+    void ccTouchCancelled(CCTouch* touch, CCEvent*) override {
+        this->releaseTouch(touch);
     }
 
     void update(float dt) override {
@@ -175,7 +173,9 @@ private:
     Interactable m_helm{};
     TouchInputSample m_input{};
     CCPoint m_joystickCenter{86.0f, 82.0f};
-    CCPoint m_joystickTouch{86.0f, 82.0f};
+    CCPoint m_joystickPosition{86.0f, 82.0f};
+    CCTouch* m_joystickTouchOwner = nullptr;
+    CCTouch* m_interactTouchOwner = nullptr;
     float m_joystickRadius = 58.0f;
     Rect m_interactRect{};
     Rect m_backRect{};
@@ -190,6 +190,20 @@ private:
     bool inside(CCPoint point, const Rect& rect) const {
         return point.x >= rect.left && point.x <= rect.right &&
             point.y >= rect.bottom && point.y <= rect.top;
+    }
+
+    void releaseTouch(CCTouch* touch) {
+        if (!touch) return;
+        if (touch == m_joystickTouchOwner) {
+            m_joystickTouchOwner = nullptr;
+            m_input.joystickActive = false;
+            m_joystickPosition = m_joystickCenter;
+            this->refreshJoystick();
+        }
+        if (touch == m_interactTouchOwner) {
+            m_interactTouchOwner = nullptr;
+            m_input.interactPressed = false;
+        }
     }
 
     void addPanel(ccColor4B color, float x, float y, float width, float height, int z) {
@@ -281,11 +295,11 @@ private:
     void refreshJoystick() {
         if (!m_joystickThumb) return;
         m_joystickThumb->setPosition(
-            m_joystickTouch.x - 19.0f,
-            m_joystickTouch.y - 19.0f
+            m_joystickPosition.x - 19.0f,
+            m_joystickPosition.y - 19.0f
         );
         m_input.joystickCenter = {m_joystickCenter.x, m_joystickCenter.y};
-        m_input.joystickTouch = {m_joystickTouch.x, m_joystickTouch.y};
+        m_input.joystickTouch = {m_joystickPosition.x, m_joystickPosition.y};
         m_input.joystickRadius = m_joystickRadius;
         m_input.deadzone = 0.12f;
     }
