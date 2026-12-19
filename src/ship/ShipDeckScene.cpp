@@ -604,13 +604,24 @@ public:
             this->addChild(m_status, 10);
         }
         m_prompt = CCLabelBMFont::create(
-            "HOLD THE SHORE TO WALK  |  TAP INTERACT NEAR THE SIGN",
+            "HOLD TO WALK  |  INTERACT NEAR THE MARKERS",
             "bigFont.fnt"
         );
         if (m_prompt) {
             m_prompt->setScale(0.29f);
             m_prompt->setPosition(m_size.width * 0.5f, m_size.height - 62.0f);
             this->addChild(m_prompt, 10);
+        }
+
+        m_questReadout = CCLabelBMFont::create(
+            firstIslandQuestObjective(m_state), "bigFont.fnt"
+        );
+        if (m_questReadout) {
+            m_questReadout->setScale(0.29f);
+            m_questReadout->setPosition(
+                m_size.width * 0.5f, m_size.height - 88.0f
+            );
+            this->addChild(m_questReadout, 10);
         }
 
         const float bottom = 24.0f;
@@ -643,6 +654,9 @@ public:
             m_state = updateIslandPlayer(m_state, m_direction,
                 std::clamp(dt, 0.0f, 0.05f));
             this->refreshPlayer();
+        }
+        if (m_questReadout) {
+            m_questReadout->setString(firstIslandQuestObjective(m_state));
         }
     }
 
@@ -745,6 +759,7 @@ private:
     CCLayerColor* m_cache = nullptr;
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
+    CCLabelBMFont* m_questReadout = nullptr;
     Rect m_interactRect{};
     Rect m_returnRect{};
 
