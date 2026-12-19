@@ -12,7 +12,7 @@ Last reviewed: 2026-12-19
 - [x] Engine-independent ship-deck movement/bounds model implemented in `src/ship/DeckModel.hpp`.
 - [x] Engine-independent proximity interaction model implemented in `src/ship/Interaction.hpp`.
 - [x] Ten deterministic logic scenarios pass across two C++ test programs using `sh tests/run_ship_deck_tests.sh`.
-- [ ] Geode SDK/toolchain configured and build verified.
+- [ ] Geode SDK/toolchain configured and Android arm64 build verified.
 - [ ] Ship-deck scene implemented and connected to Geometry Dash.
 - [ ] Player input wired to the movement model.
 - [ ] Interaction prompt rendered in-game and action connected to a real object.
@@ -36,12 +36,12 @@ Acceptance checks:
 - The interaction model determines when a player is close enough to a target to see its prompt and whether an interact press should activate it. It is deliberately separate from UI and scene code.
 - The standalone test runner compiled both C++ test programs with `-std=c++23 -Wall -Wextra -Wpedantic -Werror` and passed all ten scenarios.
 - These are tested gameplay-logic components, not yet a player character or playable ship scene. No Geode SDK build, packaged `.geode`, device installation, or in-game playtest has been run or verified in this environment.
-- The current manifest targets Geometry Dash 2.2091 and Geode v5.0.0. Confirm those versions against the actual target installation and SDK before changing them.
+- The manifest now targets Geometry Dash 2.2081 on Android (the user's stated Android 64-bit target); other platform entries remain at 2.2091. The manifest declares Geode v5.0.0. The Android launcher v1.7.2 release notes state that it corresponds to Geode v5.0.0 and marks GD 2.2081 as supported. Confirm the installed Geode loader version on the device before packaging or installing.
 - Verify the exact scene/input APIs for the target SDK before wiring UI and player controls.
 
 ## Next engineering steps
 
-1. Confirm target Geometry Dash version/platform and matching Geode SDK/toolchain.
+1. Confirm the installed Geode loader version and configure the matching Android arm64 SDK/toolchain.
 2. Verify the exact scene, input, and node APIs available in that SDK.
 3. Connect the tested movement model to a small ship-deck scene and visible player marker.
 4. Render the marked interactable prompt and connect its activation to a real in-scene action.
