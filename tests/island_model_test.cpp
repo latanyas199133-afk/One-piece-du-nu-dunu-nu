@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 
 using namespace grand_adventure::ship;
 
@@ -21,6 +22,27 @@ bool near(float a, float b, float epsilon = 0.001f) {
 int main() {
     const VoyageState dockedVoyage{{0.0f, 600.0f}, 0.0f, true, true};
     const SailingState anchored{false, 0.0f, 0.0f, 0.0f};
+
+    IslandState questText{};
+    expect(std::string(firstIslandQuestObjective(questText)) ==
+        "QUEST: Talk to the village sailor.",
+        "quest tracker starts with the village sailor objective");
+    questText.villageNpcMet = true;
+    expect(std::string(firstIslandQuestObjective(questText)) ==
+        "QUEST: Ask the sailor about the missing supplies.",
+        "quest tracker updates after meeting the sailor");
+    questText.supplyQuestAccepted = true;
+    expect(std::string(firstIslandQuestObjective(questText)) ==
+        "QUEST: Find the gold supply cache.",
+        "quest tracker points to the cache after quest acceptance");
+    questText.supplyCacheFound = true;
+    expect(std::string(firstIslandQuestObjective(questText)) ==
+        "QUEST: Return the gold cache to the sailor.",
+        "quest tracker points back to the sailor after finding the cache");
+    questText.supplyQuestCompleted = true;
+    expect(std::string(firstIslandQuestObjective(questText)) ==
+        "QUEST COMPLETE: East Blue supplies recovered!",
+        "quest tracker displays the completed state");
 
     auto island = enterFirstIsland(dockedVoyage, anchored);
     expect(island.entered && near(island.playerPosition.x, 160.0f) &&
@@ -96,5 +118,5 @@ int main() {
         island.supplyQuestCompleted,
         "return path exits island while preserving in-memory visit and quest state");
 
-    std::cout << "Island model tests: PASS (15 scenarios)\n";
+    std::cout << "Island model tests: PASS (20 scenarios)\n";
 }
