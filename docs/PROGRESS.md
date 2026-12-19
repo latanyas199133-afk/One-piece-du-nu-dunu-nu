@@ -18,7 +18,7 @@ Last reviewed: 2026-12-19
 - [x] A first village quest now has a visible sailor and supply-cache marker: talk to the sailor, accept the cache request, inspect the cache, then return to the sailor. Quest state remains in memory only.
 - [x] A live quest tracker now displays the next objective at each stage: meet the sailor, accept the request, find the cache, return it, and quest complete. The island prompt now explains walking and marker interactions.
 - [x] Completing the first village quest grants 50 berries in the in-memory island state. The reward is one-time only; repeated NPC interactions cannot duplicate it. No currency or quest progress is written to disk.\n- [x] A small sea-shell discovery is unlocked after inspecting the island sign; the player must walk to it and interact nearby. Collection is one-time and remains in memory only.
-- [x] Returning to the ship recreates the deck with the current in-memory voyage and sailing state; no persistence or native save access was added.
+- [x] Returning to the ship and re-entering the island preserves quest, berry, sign, and sea-shell progress in memory; the player respawns at the island entrance. No persistence or native save access was added.
 - [ ] Multi-touch walking/interaction behavior, touch cancellation, scene re-entry, and real-device layout still need Android gameplay verification.
 - [ ] A player-visible map/route selector and docking animation are not implemented yet.
 - [ ] No 3D world or 3D rendering has been implemented. Current scenes are 2D.
@@ -27,9 +27,10 @@ Last reviewed: 2026-12-19
 ## Latest verification
 
 - On commit e7cfa283db19e18d5b096195d7d154e910bb2706, the Android arm64 Geode build passed (workflow run 50459875487) and the C++23 logic suite plus source-pattern guard passed (workflow run 50459875496). These checks cover the docked first-island scene before the new NPC quest slice.
-- The first-island model now includes the 50-berry quest reward and a gated sea-shell discovery; its focused scenario count is updated in the test source. The overall suite count is updated by CI.
+- The first-island model includes the 50-berry quest reward, gated sea-shell discovery, and in-memory progress restoration across ship/island scene transitions.
 - Logic CI and the player-data source-pattern guard passed for the quest tracker and reward test suite on commit b83f11d1cd10be5c808bd383a22ddc7825a07f76 (run 50460625907). An earlier intermediate reward commit had an outdated expected tracker string; the test was corrected and the later full-suite run passed.
 - The Android arm64 Geode build passed on commit 3081ee3bdac5f7bf5120821b2740306fbe8e1e67 (run 50460174938), which includes the NPC quest and independent island walking-touch ownership. The Android arm64 build and logic suite both passed on the latest quest tracker/reward commit c9f57bb4ac55a50d3898449117b5ddc8f5842da6 (runs 50460663621 and 50460663618). The new sea-shell discovery is newer and awaits CI.
+- Latest commit 4db233edb4e1b9ab3a560bd2a2187526fc704c65 passed the Android arm64 Geode build (run 50461127238) and C++23 logic suite plus player-data source-pattern guard (run 50461127237). The suite reported 77 scenarios across 8 programs before the island re-entry regression was added.
 - Real-device behavior remains untested.
 
 ## Player-data safety
@@ -49,5 +50,5 @@ The source guard and source review are not proof of absolute safety. The mod has
 ## Next vertical slice
 
 1. Finish the Android arm64 build for the live quest tracker and 50-berry reward slice.
-2. Add one small island discovery activity only after this slice is verified; then validate scene lifecycle and responsive layout on a real Android device.
+2. Validate island/ship scene lifecycle, restored in-memory quest state, multi-touch cancellation, and responsive layout on a real Android device.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
