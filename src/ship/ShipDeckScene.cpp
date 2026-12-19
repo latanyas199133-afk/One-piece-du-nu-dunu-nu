@@ -1,0 +1,328 @@
+#include <Geode/Geode.hpp>
+
+#include "DeckFrame.hpp"
+
+using namespace geode;
+using namespace cocos2d;
+
+namespace grand_adventure::ship {
+
+class ShipDeckLayer final : public CCLayer {
+public:
+    static ShipDeckLayer* create() {
+        auto layer = new ShipDeckLayer();
+        if (layer && layer->init()) {
+            layer->autorelease();
+            return layer;
+        }
+        CC_SAFE_DELETE(layer);
+        return nullptr;
+    }
+
+    bool init() override {
+        if (!CCLayer::init()) return false;
+
+        const auto size = CCDirector::sharedDirector()->getWinSize();
+        m_size = size;
+        m_bounds = {
+            28.0f,
+            132.0f,
+            size.width - 28.0f,
+            size.height - 76.0f,
+        };
+        m_player = {size.width * 0.32f, size.height * 0.50f};
+        m_helm = {
+            {size.width * 0.72f, size.height * 0.50f},
+            46.0f,
+            "Press INTERACT to inspect the helm",
+            true,
+        };
+
+        this->addChild(CCLayerColor::create(ccColor4B{15, 35, 51, 255}), -10);
+        this->buildDeck();
+        this->buildControls();
+
+        m_playerMarker = CCLayerColor::create(
+            ccColor4B{255, 224, 104, 255}, 26.0f, 26.0f
+        );
+        if (!m_playerMarker) return false;
+        this->addChild(m_playerMarker, 5);
+
+        m_helmMarker = CCLayerColor::create(
+            ccColor4B{173, 104, 54, 255}, 38.0f, 38.0f
+        );
+        if (!m_helmMarker) return false;
+        this->addChild(m_helmMarker, 4);
+        m_helmMarker->setPosition(
+            m_helm.position.x - 19.0f,
+            m_helm.position.y - 19.0f
+        );
+
+        m_status = CCLabelBMFont::create(
+            "Explore the deck. Find the helm!",
+            "bigFont.fnt"
+        );
+        if (m_status) {
+            m_status->setScale(0.42f);
+            m_status->setPosition(size.width * 0.5f, size.height - 38.0f);
+            this->addChild(m_status, 10);
+        }
+
+        m_prompt = CCLabelBMFont::create("", "bigFont.fnt");
+        if (m_prompt) {
+            m_prompt->setScale(0.38f);
+            m_prompt->setPosition(size.width * 0.5f, 92.0f);
+            this->addChild(m_prompt, 10);
+        }
+
+        this->setTouchMode(kCCTouchesOneByOne);
+        this->setTouchPriority(-500);
+        this->setTouchEnabled(true);
+        this->scheduleUpdateWithPriority(0);
+        this->refreshPlayer();
+        return true;
+    }
+
+    bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
+        if (!touch) return false;
+        const auto point = touch->getLocation();
+
+        if (this->inside(point, m_backRect)) {
+            CCDirector::sharedDirector()->replaceScene(MenuLayer::scene());
+            return true;
+        }
+
+        if (this->inside(point, m_interactRect)) {
+            m_input.interactPressed = true;
+            return true;
+        }
+
+        const float dx = point.x - m_joystickCenter.x;
+        const float dy = point.y - m_joystickCenter.y;
+        if (dx * dx + dy * dy <= m_joystickRadius * m_joystickRadius * 2.25f) {
+            m_joystickTouch = point;
+            m_input.joystickActive = true;
+            this->refreshJoystick();
+            return true;
+        }
+        return false;
+    }
+
+    void ccTouchMoved(CCTouch* touch, CCEvent*) override {
+        if (!touch || !m_input.joystickActive) return;
+        m_joystickTouch = touch->getLocation();
+        this->refreshJoystick();
+    }
+
+    void ccTouchEnded(CCTouch*, CCEvent*) override {
+        m_input.joystickActive = false;
+        m_input.interactPressed = false;
+        m_joystickTouch = m_joystickCenter;
+        this->refreshJoystick();
+    }
+
+    void ccTouchCancelled(CCTouch*, CCEvent*) override {
+        m_input.joystickActive = false;
+        m_input.interactPressed = false;
+        m_joystickTouch = m_joystickCenter;
+        this->refreshJoystick();
+    }
+
+    void update(float dt) override {
+        const auto frame = updateDeckFrame(
+            m_player,
+            m_input,
+            190.0f,
+            dt,
+            m_bounds,
+            m_helm
+        );
+        m_player = frame.playerPosition;
+        this->refreshPlayer();
+
+        if (m_prompt) {
+            m_prompt->setString(
+                frame.interaction.promptVisible
+                    ? "HELM IN RANGE - TAP INTERACT"
+                    : ""
+            );
+        }
+
+        if (frame.interaction.activated && !m_helmWasActivated) {
+            m_helmWasActivated = true;
+            if (m_status) {
+                m_status->setString("Helm inspected! Sailing is our next milestone.");
+            }
+        }
+        if (!frame.interaction.activated) m_helmWasActivated = false;
+    }
+
+private:
+    struct Rect {
+        float left;
+        float bottom;
+        float right;
+        float top;
+    };
+
+    CCSize m_size{};
+    Bounds m_bounds{};
+    Vec2 m_player{};
+    Interactable m_helm{};
+    TouchInputSample m_input{};
+    CCPoint m_joystickCenter{86.0f, 82.0f};
+    CCPoint m_joystickTouch{86.0f, 82.0f};
+    float m_joystickRadius = 58.0f;
+    Rect m_interactRect{};
+    Rect m_backRect{};
+    CCLayerColor* m_playerMarker = nullptr;
+    CCLayerColor* m_helmMarker = nullptr;
+    CCLayerColor* m_joystickBase = nullptr;
+    CCLayerColor* m_joystickThumb = nullptr;
+    CCLabelBMFont* m_status = nullptr;
+    CCLabelBMFont* m_prompt = nullptr;
+    bool m_helmWasActivated = false;
+
+    bool inside(CCPoint point, const Rect& rect) const {
+        return point.x >= rect.left && point.x <= rect.right &&
+            point.y >= rect.bottom && point.y <= rect.top;
+    }
+
+    void addPanel(ccColor4B color, float x, float y, float width, float height, int z) {
+        auto panel = CCLayerColor::create(color, width, height);
+        if (!panel) return;
+        panel->setPosition(x, y);
+        this->addChild(panel, z);
+    }
+
+    void buildDeck() {
+        const float width = m_size.width - 42.0f;
+        const float height = m_size.height - 170.0f;
+        addPanel(ccColor4B{119, 76, 48, 255}, 21.0f, 85.0f, width, height, -5);
+
+        for (int row = 1; row < 9; ++row) {
+            const float y = 85.0f + height * static_cast<float>(row) / 9.0f;
+            addPanel(ccColor4B{75, 48, 34, 255}, 24.0f, y, width - 6.0f, 3.0f, -4);
+        }
+
+        addPanel(ccColor4B{46, 57, 62, 255}, 0.0f, 0.0f, m_size.width, 18.0f, 0);
+        addPanel(ccColor4B{46, 57, 62, 255}, 0.0f, m_size.height - 18.0f, m_size.width, 18.0f, 0);
+        addPanel(ccColor4B{46, 57, 62, 255}, 0.0f, 18.0f, 18.0f, m_size.height - 36.0f, 0);
+        addPanel(ccColor4B{46, 57, 62, 255}, m_size.width - 18.0f, 18.0f, 18.0f, m_size.height - 36.0f, 0);
+
+        auto title = CCLabelBMFont::create("GRAND ADVENTURE - SHIP DECK", "bigFont.fnt");
+        if (title) {
+            title->setScale(0.34f);
+            title->setPosition(m_size.width * 0.5f, m_size.height - 12.0f);
+            this->addChild(title, 8);
+        }
+    }
+
+    void buildControls() {
+        m_joystickBase = CCLayerColor::create(
+            ccColor4B{35, 44, 51, 190}, 116.0f, 116.0f
+        );
+        m_joystickThumb = CCLayerColor::create(
+            ccColor4B{207, 220, 226, 230}, 38.0f, 38.0f
+        );
+        if (m_joystickBase) {
+            m_joystickBase->setPosition(
+                m_joystickCenter.x - 58.0f,
+                m_joystickCenter.y - 58.0f
+            );
+            this->addChild(m_joystickBase, 8);
+        }
+        if (m_joystickThumb) {
+            this->addChild(m_joystickThumb, 9);
+        }
+
+        const float buttonWidth = 116.0f;
+        const float buttonHeight = 62.0f;
+        const float buttonX = m_size.width - buttonWidth - 24.0f;
+        const float buttonY = 48.0f;
+        m_interactRect = {
+            buttonX, buttonY, buttonX + buttonWidth, buttonY + buttonHeight
+        };
+        addPanel(ccColor4B{43, 112, 91, 230}, buttonX, buttonY,
+            buttonWidth, buttonHeight, 8);
+
+        auto interactLabel = CCLabelBMFont::create("INTERACT", "bigFont.fnt");
+        if (interactLabel) {
+            interactLabel->setScale(0.42f);
+            interactLabel->setPosition(
+                buttonX + buttonWidth * 0.5f,
+                buttonY + buttonHeight * 0.5f
+            );
+            this->addChild(interactLabel, 9);
+        }
+
+        m_backRect = {
+            m_size.width - 96.0f, m_size.height - 64.0f,
+            m_size.width - 18.0f, m_size.height - 18.0f
+        };
+        addPanel(ccColor4B{126, 51, 51, 230}, m_backRect.left, m_backRect.bottom,
+            m_backRect.right - m_backRect.left, m_backRect.top - m_backRect.bottom, 8);
+
+        auto backLabel = CCLabelBMFont::create("BACK", "bigFont.fnt");
+        if (backLabel) {
+            backLabel->setScale(0.38f);
+            backLabel->setPosition(
+                (m_backRect.left + m_backRect.right) * 0.5f,
+                (m_backRect.bottom + m_backRect.top) * 0.5f
+            );
+            this->addChild(backLabel, 9);
+        }
+    }
+
+    void refreshJoystick() {
+        if (!m_joystickThumb) return;
+        m_joystickThumb->setPosition(
+            m_joystickTouch.x - 19.0f,
+            m_joystickTouch.y - 19.0f
+        );
+        m_input.joystickCenter = {m_joystickCenter.x, m_joystickCenter.y};
+        m_input.joystickTouch = {m_joystickTouch.x, m_joystickTouch.y};
+        m_input.joystickRadius = m_joystickRadius;
+        m_input.deadzone = 0.12f;
+    }
+
+    void refreshPlayer() {
+        if (m_playerMarker) {
+            m_playerMarker->setPosition(m_player.x - 13.0f, m_player.y - 13.0f);
+        }
+    }
+};
+
+} // namespace grand_adventure::ship
+
+class $modify(GrandAdventureMenuLayer, MenuLayer) {
+    bool init() {
+        if (!MenuLayer::init()) return false;
+
+        auto button = Button::createWithLabel(
+            "GRAND ADVENTURE",
+            "bigFont.fnt",
+            [](Button*) {
+                auto scene = CCScene::create();
+                auto deck = grand_adventure::ship::ShipDeckLayer::create();
+                if (!scene || !deck) {
+                    FLAlertLayer::create(
+                        "Grand Adventure",
+                        "The ship deck could not be opened.",
+                        "OK"
+                    )->show();
+                    return;
+                }
+                scene->addChild(deck);
+                CCDirector::sharedDirector()->replaceScene(scene);
+            }
+        );
+        if (!button) return true;
+
+        const auto size = CCDirector::sharedDirector()->getWinSize();
+        button->setPosition(size.width * 0.5f, size.height * 0.12f);
+        button->setScale(0.75f);
+        this->addChild(button, 100);
+        return true;
+    }
+};
