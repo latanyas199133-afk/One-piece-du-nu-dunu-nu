@@ -9,7 +9,7 @@ using namespace grand_adventure::ship;
 namespace {
 void expect(bool condition, const char* message) {
     if (!condition) {
-        std::cerr << "FAIL: " << message << '\n';
+        std::cerr << "FAIL: " << message << '\\n';
         std::exit(1);
     }
 }
@@ -39,6 +39,11 @@ int main() {
     expect(near(sailing.headingDegrees, 3.5f),
         "heading wraps cleanly through north");
 
+    sailing.headingDegrees = -721.0f;
+    sailing = updateSailing(sailing, {0.0f, 0.0f}, 0.05f);
+    expect(near(sailing.headingDegrees, 359.0f),
+        "negative multi-revolution headings normalize into range");
+
     sailing.speed = 10.0f;
     const auto stopped = setUnderway(sailing, false);
     expect(!stopped.underway && near(stopped.speed, 0.0f),
@@ -59,5 +64,5 @@ int main() {
     expect(moving.speed >= 0.0f && moving.speed <= kMaxSailingSpeed,
         "reverse throttle cannot create negative speed");
 
-    std::cout << "Sailing model tests: PASS (8 scenarios)\n";
+    std::cout << "Sailing model tests: PASS (9 scenarios)\\n";
 }
