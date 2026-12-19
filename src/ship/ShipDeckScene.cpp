@@ -632,6 +632,12 @@ public:
         return true;
     }
 
+    void onExit() override {
+        m_walkTouch = nullptr;
+        m_walking = false;
+        CCLayer::onExit();
+    }
+
     void update(float dt) override {
         if (m_walking) {
             m_state = updateIslandPlayer(m_state, m_direction,
@@ -691,21 +697,31 @@ public:
                 }
                 continue;
             }
-            m_direction = {
-                p.x / m_scaleX - m_state.playerPosition.x,
-                p.y / m_scaleY - m_state.playerPosition.y
-            };
-            const float length = std::hypot(m_direction.x, m_direction.y);
-            if (length > 0.001f) {
-                m_direction.x /= length;
-                m_direction.y /= length;
-                m_walking = true;
+            if (!m_walkTouch) {
+                m_walkTouch = touch;
+                this->updateWalkDirection(touch);
             }
         }
     }
 
-    void ccTouchesEnded(CCSet*, CCEvent*) override { m_walking = false; }
-    void ccTouchesCancelled(CCSet*, CCEvent*) override { m_walking = false; }
+    void ccTouchesMoved(CCSet* touches, CCEvent*) override {
+        if (!touches || !m_walkTouch) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            auto* touch = static_cast<CCTouch*>(*it);
+            if (touch == m_walkTouch) {
+                this->updateWalkDirection(touch);
+                break;
+            }
+        }
+    }
+
+    void ccTouchesEnded(CCSet* touches, CCEvent*) override {
+        this->releaseWalkTouch(touches);
+    }
+
+    void ccTouchesCancelled(CCSet* touches, CCEvent*) override {
+        this->releaseWalkTouch(touches);
+    }
 
 private:
     struct Rect {
@@ -721,6 +737,7 @@ private:
     float m_scaleX = 1.0f;
     float m_scaleY = 1.0f;
     Vec2 m_direction{};
+    CCTouch* m_walkTouch = nullptr;
     bool m_walking = false;
     CCLayerColor* m_player = nullptr;
     CCLayerColor* m_sign = nullptr;
@@ -748,6 +765,32 @@ private:
     bool inside(CCPoint p, const Rect& r) const {
         return p.x >= r.left && p.x <= r.right &&
             p.y >= r.bottom && p.y <= r.top;
+    }
+    void updateWalkDirection(CCTouch* touch) {
+        if (!touch) return;
+        const auto point = touch->getLocation();
+        m_direction = {
+            point.x / m_scaleX - m_state.playerPosition.x,
+            point.y / m_scaleY - m_state.playerPosition.y
+        };
+        const float length = std::hypot(m_direction.x, m_direction.y);
+        if (length <= 0.001f) {
+            m_walking = false;
+            return;
+        }
+        m_direction.x /= length;
+        m_direction.y /= length;
+        m_walking = true;
+    }
+    void releaseWalkTouch(CCSet* touches) {
+        if (!touches || !m_walkTouch) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            if (*it == m_walkTouch) {
+                m_walkTouch = nullptr;
+                m_walking = false;
+                break;
+            }
+        }
     }
     void refreshPlayer() {
         if (!m_player) return;
