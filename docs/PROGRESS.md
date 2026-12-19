@@ -13,7 +13,10 @@ Last reviewed: 2026-12-19
 - [x] A deterministic in-memory voyage map tracks ship world coordinates, clamps navigation to world bounds, calculates distance to a fixed East Blue Island destination, and detects arrival.
 - [x] Explicit helm interaction docks the anchored ship only after it reaches the destination radius; the in-memory docked state preserves the ship's exact world position.
 - [x] First-island logic model supports entry only when the ship is docked and anchored, bounded walking, a nearby landmark interaction, and returning to the ship. All state remains in memory.
-- [ ] The island model is not yet connected to a rendered island scene or ship-deck transition button. The player cannot yet visually land or explore it in-game.
+- [x] The docked ship deck now has a gated GO ASHORE control that opens a separate 2D East Blue Island scene; attempts before docking are rejected with a status message.
+- [x] The first island scene renders a lightweight shore, path, palms, player marker, landmark sign, INTERACT control, and return-to-ship control. Holding a touch on the shore walks the player within the tested island bounds.
+- [x] Returning to the ship recreates the deck with the current in-memory voyage and sailing state; no persistence or native save access was added.
+- [ ] The new scene transition and touch behavior are awaiting the current Android build and CI checks; real-device behavior is not verified.
 - [ ] A player-visible map/route selector and docking animation are not implemented yet.
 - [ ] No 3D world or 3D rendering has been implemented. Current scenes are 2D.
 - [ ] Target Android install/load and real-device playtesting are not complete.
@@ -21,8 +24,8 @@ Last reviewed: 2026-12-19
 ## Latest verification
 
 - The previous Android arm64 build and logic CI passed on commit b6105eef1b9be87d49520fdea04058e6cc2a451b (workflow run 50459374432 for Android build; 50459374409 for logic tests).
-- The first-island model is a new change and is awaiting CI. Do not treat the previous build as verification of this new code.
-- The logic test suite now contains 60 scenarios across 8 test programs when the new island tests pass.
+- The first-island model and scene transition are new changes. Logic CI and Android arm64 build for the current scene commit are still running; do not treat earlier build results as verification of this new code.
+- The logic test suite contains 60 scenarios across 8 test programs; the latest successful run for the model-only commit passed, while the scene commit's checks are pending.
 - Real-device behavior remains untested.
 
 ## Player-data safety
