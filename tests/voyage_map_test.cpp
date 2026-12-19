@@ -82,5 +82,27 @@ int main() {
         !updated.destinationReached,
         "invalid destination radius fails closed");
 
-    std::cout << "Voyage map tests: PASS (8 scenarios)\n";
+    auto dockedVoyage = dockAtDestination(
+        VoyageState{{0.0f, 95.0f}, 5.0f, true, false},
+        SailingState{false, 0.0f, 0.0f, 0.0f}
+    );
+    expect(dockedVoyage.docked &&
+        near(dockedVoyage.shipPosition.y, 95.0f),
+        "anchored ship can dock without changing its world position");
+
+    auto underwayVoyage = dockAtDestination(
+        VoyageState{{0.0f, 95.0f}, 5.0f, true, false},
+        SailingState{true, 0.0f, 10.0f, 0.0f}
+    );
+    expect(!underwayVoyage.docked,
+        "ship cannot dock while still underway");
+
+    auto distantVoyage = dockAtDestination(
+        VoyageState{{0.0f, 0.0f}, 100.0f, false, false},
+        SailingState{false, 0.0f, 0.0f, 0.0f}
+    );
+    expect(!distantVoyage.docked,
+        "ship cannot dock outside the destination arrival radius");
+
+    std::cout << "Voyage map tests: PASS (11 scenarios)\n";
 }
