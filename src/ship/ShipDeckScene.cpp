@@ -18,7 +18,7 @@ using namespace cocos2d;
 
 namespace grand_adventure::ship {
 
-void openFirstIsland(VoyageState voyage, SailingState sailing);
+void openFirstIsland(VoyageState voyage, SailingState sailing, IslandState islandState);
 
 class ShipDeckLayer final : public CCLayer {
 public:
@@ -32,11 +32,16 @@ public:
         return nullptr;
     }
 
-    static ShipDeckLayer* create(VoyageState voyage, SailingState sailing) {
+    static ShipDeckLayer* create(
+        VoyageState voyage,
+        SailingState sailing,
+        IslandState islandState
+    ) {
         auto* layer = create();
         if (layer) {
             layer->m_voyage = voyage;
             layer->m_sailing = sailing;
+            layer->m_islandState = islandState;
         }
         return layer;
     }
@@ -286,6 +291,7 @@ private:
     TouchInputSample m_input{};
     SailingState m_sailing{};
     VoyageState m_voyage{};
+    IslandState m_islandState{};
     VoyageDestination m_destination{{0.0f, 600.0f}, 90.0f};
     TouchOwnership<CCTouch> m_touchOwners{};
     CCPoint m_joystickCenter{86.0f, 82.0f};
@@ -322,7 +328,7 @@ private:
 
         if (this->inside(point, m_landRect)) {
             if (m_voyage.docked && !m_sailing.underway) {
-                openFirstIsland(m_voyage, m_sailing);
+                openFirstIsland(m_voyage, m_sailing, m_islandState);
             } else if (m_status) {
                 m_status->setString("Reach East Blue Island and dock first!");
             }
@@ -522,9 +528,13 @@ private:
 
 class FirstIslandLayer final : public CCLayer {
 public:
-    static FirstIslandLayer* create(VoyageState voyage, SailingState sailing) {
+    static FirstIslandLayer* create(
+        VoyageState voyage,
+        SailingState sailing,
+        IslandState islandState
+    ) {
         auto* layer = new FirstIslandLayer();
-        if (layer && layer->initWithState(voyage, sailing)) {
+        if (layer && layer->initWithState(voyage, sailing, islandState)) {
             layer->autorelease();
             return layer;
         }
@@ -532,11 +542,15 @@ public:
         return nullptr;
     }
 
-    bool initWithState(VoyageState voyage, SailingState sailing) {
+    bool initWithState(
+        VoyageState voyage,
+        SailingState sailing,
+        IslandState islandState
+    ) {
         if (!CCLayer::init()) return false;
         m_voyage = voyage;
         m_sailing = sailing;
-        m_state = enterFirstIsland(voyage, sailing);
+        m_state = enterFirstIsland(voyage, sailing, islandState);
         if (!m_state.entered) return false;
         m_size = CCDirector::sharedDirector()->getWinSize();
         m_scaleX = m_size.width / 320.0f;
@@ -836,16 +850,20 @@ private:
     void returnToShipScene() {
         m_state = returnToShip(m_state);
         auto* scene = CCScene::create();
-        auto* deck = ShipDeckLayer::create(m_voyage, m_sailing);
+        auto* deck = ShipDeckLayer::create(m_voyage, m_sailing, m_state);
         if (!scene || !deck) return;
         scene->addChild(deck);
         CCDirector::sharedDirector()->replaceScene(scene);
     }
 };
 
-void openFirstIsland(VoyageState voyage, SailingState sailing) {
+void openFirstIsland(
+    VoyageState voyage,
+    SailingState sailing,
+    IslandState islandState
+) {
     auto* scene = CCScene::create();
-    auto* island = FirstIslandLayer::create(voyage, sailing);
+    auto* island = FirstIslandLayer::create(voyage, sailing, islandState);
     if (!scene || !island) {
         FLAlertLayer::create("Grand Adventure",
             "The island could not be opened. Your voyage is unchanged.", "OK")->show();
