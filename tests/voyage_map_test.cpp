@@ -1,0 +1,86 @@
+#include "../src/ship/VoyageMap.hpp"
+
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+
+using namespace grand_adventure::ship;
+
+namespace {
+void expect(bool condition, const char* message) {
+    if (!condition) {
+        std::cerr << "FAIL: " << message << '\n';
+        std::exit(1);
+    }
+}
+bool near(float a, float b, float epsilon = 0.001f) {
+    return std::fabs(a - b) <= epsilon;
+}
+}
+
+int main() {
+    const VoyageDestination island{{0.0f, 100.0f}, 10.0f};
+    VoyageState voyage{};
+
+    auto updated = updateVoyage(voyage, SailingState{}, island, 0.05f);
+    expect(near(updated.shipPosition.x, 0.0f) &&
+        near(updated.shipPosition.y, 0.0f),
+        "docked ship remains at its world position");
+    expect(near(updated.distanceToDestination, 100.0f) &&
+        !updated.destinationReached,
+        "destination distance is calculated while docked");
+
+    SailingState northbound{true, 0.0f, 20.0f, 0.0f};
+    updated = updateVoyage(voyage, northbound, island, 0.05f);
+    expect(near(updated.shipPosition.y, 1.0f) &&
+        near(updated.shipPosition.x, 0.0f),
+        "zero-degree heading moves north deterministically");
+
+    SailingState eastbound{true, 90.0f, 20.0f, 0.0f};
+    updated = updateVoyage(voyage, eastbound, island, 0.05f);
+    expect(near(updated.shipPosition.x, 1.0f) &&
+        near(updated.shipPosition.y, 0.0f),
+        "ninety-degree heading moves east deterministically");
+
+    updated = updateVoyage(
+        VoyageState{{0.0f, 91.0f}, 0.0f, false},
+        SailingState{}, island, 0.05f
+    );
+    expect(updated.destinationReached &&
+        near(updated.distanceToDestination, 9.0f),
+        "arrival is detected inside the destination radius");
+
+    updated = updateVoyage(
+        VoyageState{{0.0f, 0.0f}, 0.0f, false},
+        SailingState{true, 0.0f, 100.0f, 0.0f},
+        island, 1.0f
+    );
+    expect(near(updated.shipPosition.y, 5.0f),
+        "voyage frame delta is capped to prevent large jumps");
+
+    updated = updateVoyage(
+        VoyageState{{2000.0f, -2000.0f}, 0.0f, false},
+        SailingState{}, island, 0.05f
+    );
+    expect(near(updated.shipPosition.x, kVoyageWorldLimit) &&
+        near(updated.shipPosition.y, -kVoyageWorldLimit),
+        "world coordinates remain inside bounded navigation limits");
+
+    updated = updateVoyage(
+        VoyageState{}, SailingState{true, NAN, 20.0f, 0.0f},
+        island, 0.05f
+    );
+    expect(near(updated.shipPosition.x, 0.0f) &&
+        near(updated.shipPosition.y, 0.0f),
+        "invalid heading cannot move the ship");
+
+    updated = updateVoyage(
+        VoyageState{}, SailingState{},
+        VoyageDestination{{0.0f, 10.0f}, -1.0f}, 0.05f
+    );
+    expect(near(updated.distanceToDestination, 0.0f) &&
+        !updated.destinationReached,
+        "invalid destination radius fails closed");
+
+    std::cout << "Voyage map tests: PASS (8 scenarios)\n";
+}
