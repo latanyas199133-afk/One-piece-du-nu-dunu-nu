@@ -13,7 +13,7 @@ Last reviewed: 2026-12-19
 - [x] Engine-independent proximity interaction model implemented in `src/ship/Interaction.hpp`.
 - [x] Engine-independent virtual joystick input model implemented in `src/ship/TouchInput.hpp` with deadzone, analog magnitude, and circular clamping.
 - [x] Integrated ship-deck frame update implemented in `src/ship/DeckFrame.hpp`; it applies input, bounded movement, then interaction evaluation in one deterministic step.
-- [ ] Twenty deterministic logic scenarios are covered across four C++ test programs; the integrated frame tests were added, but the full updated runner has not yet been executed.
+- [x] Twenty deterministic logic scenarios are covered across four C++ test programs; the five new deck-frame scenarios passed a local strict-warning compile/run, while the combined four-program runner has not yet been executed.
 - [ ] Geode SDK/toolchain configured and Android arm64 build verified.
 - [ ] Ship-deck scene implemented and connected to Geometry Dash.
 - [ ] Android touch events and on-screen controls wired to the touch input model and movement model.
@@ -38,7 +38,7 @@ Acceptance checks:
 - The interaction model determines when a player is close enough to a target to see its prompt and whether an interact press should activate it. It is deliberately separate from UI and scene code.
 - The touch-input model converts virtual joystick coordinates to analog movement, applies a configurable deadzone, clamps diagonal input to a unit circle, and carries a separate interact-button state. It does not yet create visible touch controls or receive Android touch events.
 - The deck-frame model combines touch decoding, movement/bounds clamping, and proximity interaction in the correct frame order. Five focused integration scenarios cover movement, entering interaction range during movement, boundary clamping, idle input, and out-of-range interaction.
-- Earlier standalone movement and interaction test runs passed. The touch-input test was separately compiled and passed. The new deck-frame tests and updated four-program runner have not yet been executed together.
+- Earlier standalone movement and interaction test runs passed. The touch-input test was separately compiled and passed. The new deck-frame test program compiled and passed locally with `-std=c++23 -Wall -Wextra -Wpedantic -Werror` (5/5 scenarios). The combined four-program runner has not yet been executed.
 - These are tested gameplay-logic components, not yet a player character or playable ship scene. No Geode SDK build, packaged `.geode`, device installation, or in-game playtest has been run or verified in this environment.
 - The manifest now targets Geometry Dash 2.2081 on Android (the user's stated Android 64-bit target); other platform entries remain at 2.2091. The manifest declares Geode v5.0.0. The Android launcher v1.7.2 release notes state that it corresponds to Geode v5.0.0 and marks GD 2.2081 as supported. Confirm the installed Geode loader version on the device before packaging or installing.
 - Verify the exact scene/input APIs for the target SDK before wiring UI and player controls.
