@@ -21,6 +21,7 @@ struct VoyageState {
     WorldPoint shipPosition{};
     float distanceToDestination = 0.0f;
     bool destinationReached = false;
+    bool docked = false;
 };
 
 inline constexpr float kVoyageWorldLimit = 1000.0f;
@@ -81,6 +82,19 @@ inline constexpr float kVoyageWorldLimit = 1000.0f;
     );
     state.destinationReached =
         state.distanceToDestination <= destination.arrivalRadius;
+    return state;
+}
+
+
+// Docking is explicit and in-memory: the ship must be stopped and within
+// the destination arrival radius. It never writes player or game data.
+[[nodiscard]] inline VoyageState dockAtDestination(
+    VoyageState state,
+    const SailingState& sailing
+) noexcept {
+    if (!sailing.underway && state.destinationReached) {
+        state.docked = true;
+    }
     return state;
 }
 
