@@ -9,7 +9,7 @@ using namespace grand_adventure::ship;
 namespace {
 void expect(bool condition, const char* message) {
     if (!condition) {
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
         std::exit(1);
     }
 }
@@ -64,5 +64,5 @@ int main() {
     expect(moving.speed >= 0.0f && moving.speed <= kMaxSailingSpeed,
         "reverse throttle cannot create negative speed");
 
-    std::cout << "Sailing model tests: PASS (9 scenarios)\\n";
+    std::cout << "Sailing model tests: PASS (9 scenarios)\n";
 }
