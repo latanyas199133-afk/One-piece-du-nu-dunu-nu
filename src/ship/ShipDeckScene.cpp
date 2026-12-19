@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "DeckFrame.hpp"
+#include "TouchOwnership.hpp"
 
 using namespace geode;
 using namespace cocos2d;
@@ -79,7 +80,9 @@ public:
             this->addChild(m_prompt, 10);
         }
 
-        this->setTouchMode(kCCTouchesOneByOne);
+        // Standard all-at-once dispatch provides the complete active touch set,
+        // allowing movement and INTERACT to be held by separate fingers.
+        this->setTouchMode(kCCTouchesAllAtOnce);
         this->setTouchPriority(-500);
         this->setTouchEnabled(true);
         this->scheduleUpdateWithPriority(0);
@@ -87,47 +90,37 @@ public:
         return true;
     }
 
-    bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
-        if (!touch) return false;
-        const auto point = touch->getLocation();
+    void onExit() override {
+        m_touchOwners.clear();
+        m_input.joystickActive = false;
+        m_input.interactPressed = false;
+        CCLayer::onExit();
+    }
 
-        if (this->inside(point, m_backRect)) {
-            CCDirector::sharedDirector()->replaceScene(MenuLayer::scene(false));
-            return true;
+    void ccTouchesBegan(CCSet* touches, CCEvent*) override {
+        if (!touches) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            auto* touch = static_cast<CCTouch*>(*it);
+            if (this->beginTouch(touch)) break;
         }
+    }
 
-        if (this->inside(point, m_interactRect)) {
-            if (m_interactTouchOwner) return false;
-            m_interactTouchOwner = touch;
-            m_input.interactPressed = true;
-            return true;
-        }
-
-        const float dx = point.x - m_joystickCenter.x;
-        const float dy = point.y - m_joystickCenter.y;
-        if (!m_joystickTouchOwner &&
-            dx * dx + dy * dy <= m_joystickRadius * m_joystickRadius * 2.25f) {
-            m_joystickTouchOwner = touch;
-            m_joystickPosition = point;
-            m_input.joystickActive = true;
+    void ccTouchesMoved(CCSet* touches, CCEvent*) override {
+        if (!touches) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            auto* touch = static_cast<CCTouch*>(*it);
+            if (!m_touchOwners.ownsJoystick(touch)) continue;
+            m_joystickPosition = touch->getLocation();
             this->refreshJoystick();
-            return true;
         }
-        return false;
     }
 
-    void ccTouchMoved(CCTouch* touch, CCEvent*) override {
-        if (!touch || touch != m_joystickTouchOwner) return;
-        m_joystickPosition = touch->getLocation();
-        this->refreshJoystick();
+    void ccTouchesEnded(CCSet* touches, CCEvent*) override {
+        this->releaseTouches(touches);
     }
 
-    void ccTouchEnded(CCTouch* touch, CCEvent*) override {
-        this->releaseTouch(touch);
-    }
-
-    void ccTouchCancelled(CCTouch* touch, CCEvent*) override {
-        this->releaseTouch(touch);
+    void ccTouchesCancelled(CCSet* touches, CCEvent*) override {
+        this->releaseTouches(touches);
     }
 
     void update(float dt) override {
@@ -172,10 +165,9 @@ private:
     Vec2 m_player{};
     Interactable m_helm{};
     TouchInputSample m_input{};
+    TouchOwnership<CCTouch> m_touchOwners{};
     CCPoint m_joystickCenter{86.0f, 82.0f};
     CCPoint m_joystickPosition{86.0f, 82.0f};
-    CCTouch* m_joystickTouchOwner = nullptr;
-    CCTouch* m_interactTouchOwner = nullptr;
     float m_joystickRadius = 58.0f;
     Rect m_interactRect{};
     Rect m_backRect{};
@@ -192,17 +184,49 @@ private:
             point.y >= rect.bottom && point.y <= rect.top;
     }
 
+    bool beginTouch(CCTouch* touch) {
+        if (!touch) return false;
+        const auto point = touch->getLocation();
+
+        if (this->inside(point, m_backRect)) {
+            CCDirector::sharedDirector()->replaceScene(MenuLayer::scene(false));
+            return true;
+        }
+
+        if (this->inside(point, m_interactRect)) {
+            if (m_touchOwners.claimInteract(touch)) {
+                m_input.interactPressed = true;
+            }
+            return false;
+        }
+
+        const float dx = point.x - m_joystickCenter.x;
+        const float dy = point.y - m_joystickCenter.y;
+        if (dx * dx + dy * dy <= m_joystickRadius * m_joystickRadius * 2.25f &&
+            m_touchOwners.claimJoystick(touch)) {
+            m_joystickPosition = point;
+            m_input.joystickActive = true;
+            this->refreshJoystick();
+        }
+        return false;
+    }
+
     void releaseTouch(CCTouch* touch) {
-        if (!touch) return;
-        if (touch == m_joystickTouchOwner) {
-            m_joystickTouchOwner = nullptr;
+        const auto released = m_touchOwners.release(touch);
+        if (released.joystick) {
             m_input.joystickActive = false;
             m_joystickPosition = m_joystickCenter;
             this->refreshJoystick();
         }
-        if (touch == m_interactTouchOwner) {
-            m_interactTouchOwner = nullptr;
+        if (released.interact) {
             m_input.interactPressed = false;
+        }
+    }
+
+    void releaseTouches(CCSet* touches) {
+        if (!touches) return;
+        for (auto it = touches->begin(); it != touches->end(); ++it) {
+            this->releaseTouch(static_cast<CCTouch*>(*it));
         }
     }
 
