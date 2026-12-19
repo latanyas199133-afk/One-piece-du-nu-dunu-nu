@@ -539,6 +539,8 @@ public:
         m_state = enterFirstIsland(voyage, sailing);
         if (!m_state.entered) return false;
         m_size = CCDirector::sharedDirector()->getWinSize();
+        m_scaleX = m_size.width / 320.0f;
+        m_scaleY = m_size.height / 320.0f;
 
         this->addChild(CCLayerColor::create(ccColor4B{79, 151, 92, 255}), -5);
         this->panel(ccColor4B{191, 164, 111, 255},
@@ -567,8 +569,8 @@ public:
             ccColor4B{105, 61, 34, 255}, 26.0f, 42.0f
         );
         if (!m_sign) return false;
-        m_sign->setPosition(m_size.width * 0.5f - 13.0f,
-            m_size.height * 0.72f);
+        m_sign->setPosition(kFirstIslandLandmark.position.x * m_scaleX - 13.0f,
+            kFirstIslandLandmark.position.y * m_scaleY - 21.0f);
         this->addChild(m_sign, 3);
 
         m_status = CCLabelBMFont::create(
@@ -637,8 +639,8 @@ public:
                 continue;
             }
             m_direction = {
-                p.x - (m_state.playerPosition.x + m_origin.x),
-                p.y - (m_state.playerPosition.y + m_origin.y)
+                p.x / m_scaleX - m_state.playerPosition.x,
+                p.y / m_scaleY - m_state.playerPosition.y
             };
             const float length = std::hypot(m_direction.x, m_direction.y);
             if (length > 0.001f) {
@@ -653,11 +655,18 @@ public:
     void ccTouchesCancelled(CCSet*, CCEvent*) override { m_walking = false; }
 
 private:
+    struct Rect {
+        float left;
+        float bottom;
+        float right;
+        float top;
+    };
     VoyageState m_voyage{};
     SailingState m_sailing{};
     IslandState m_state{};
     CCSize m_size{};
-    CCPoint m_origin{};
+    float m_scaleX = 1.0f;
+    float m_scaleY = 1.0f;
     Vec2 m_direction{};
     bool m_walking = false;
     CCLayerColor* m_player = nullptr;
@@ -687,8 +696,8 @@ private:
     }
     void refreshPlayer() {
         if (!m_player) return;
-        m_player->setPosition(m_state.playerPosition.x - 12.0f,
-            m_state.playerPosition.y - 12.0f);
+        m_player->setPosition(m_state.playerPosition.x * m_scaleX - 12.0f,
+            m_state.playerPosition.y * m_scaleY - 12.0f);
     }
     void returnToShipScene() {
         m_state = returnToShip(m_state);
