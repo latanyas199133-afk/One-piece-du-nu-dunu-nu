@@ -10,6 +10,7 @@
 #include "DeckFrame.hpp"
 #include "SailingModel.hpp"
 #include "TouchOwnership.hpp"
+#include "VoyageMap.hpp"
 
 using namespace geode;
 using namespace cocos2d;
@@ -98,6 +99,19 @@ public:
             this->addChild(m_sailingReadout, 10);
         }
 
+        m_destinationReadout = CCLabelBMFont::create(
+            "DESTINATION: EAST BLUE ISLAND  |  DIST 600",
+            "bigFont.fnt"
+        );
+        if (m_destinationReadout) {
+            m_destinationReadout->setScale(0.30f);
+            m_destinationReadout->setPosition(
+                size.width * 0.5f,
+                size.height - 110.0f
+            );
+            this->addChild(m_destinationReadout, 10);
+        }
+
         // Standard all-at-once dispatch provides the complete active touch set,
         // allowing movement and INTERACT to be held by separate fingers.
         this->setTouchMode(kCCTouchesAllAtOnce);
@@ -164,7 +178,9 @@ public:
                 m_status->setString(
                     m_sailing.underway
                         ? "We're underway! Steer with the joystick."
-                        : "Anchored. Explore the deck!"
+                        : (m_voyage.destinationReached
+                            ? "Anchored near the island! Landing is next."
+                            : "Anchored. Explore the deck!")
                 );
             }
         }
@@ -182,6 +198,19 @@ public:
             );
         }
 
+        m_voyage = updateVoyage(
+            m_voyage,
+            m_sailing,
+            m_destination,
+            std::clamp(dt, 0.0f, 0.05f)
+        );
+        if (m_voyage.destinationReached && !m_destinationWasReached) {
+            m_destinationWasReached = true;
+            if (m_status) {
+                m_status->setString("Island spotted! Anchor at the helm.");
+            }
+        }
+
         if (m_prompt) {
             m_prompt->setString(
                 frame.interaction.promptVisible
@@ -193,6 +222,18 @@ public:
         }
 
         this->refreshOcean();
+
+        if (m_destinationReadout) {
+            char destinationText[96];
+            std::snprintf(
+                destinationText,
+                sizeof(destinationText),
+                "EAST BLUE ISLAND  |  DIST %.0f  |  %s",
+                m_voyage.distanceToDestination,
+                m_voyage.destinationReached ? "IN ARRIVAL RANGE" : "AT SEA"
+            );
+            m_destinationReadout->setString(destinationText);
+        }
 
         if (m_sailingReadout) {
             char readout[96];
@@ -222,6 +263,8 @@ private:
     Interactable m_helm{};
     TouchInputSample m_input{};
     SailingState m_sailing{};
+    VoyageState m_voyage{};
+    VoyageDestination m_destination{{0.0f, 600.0f}, 90.0f};
     TouchOwnership<CCTouch> m_touchOwners{};
     CCPoint m_joystickCenter{86.0f, 82.0f};
     CCPoint m_joystickPosition{86.0f, 82.0f};
@@ -235,7 +278,9 @@ private:
     CCLabelBMFont* m_status = nullptr;
     CCLabelBMFont* m_prompt = nullptr;
     CCLabelBMFont* m_sailingReadout = nullptr;
+    CCLabelBMFont* m_destinationReadout = nullptr;
     std::array<CCLayerColor*, 24> m_oceanWaves{};
+    bool m_destinationWasReached = false;
     bool m_helmWasActivated = false;
 
     bool inside(CCPoint point, const Rect& rect) const {
