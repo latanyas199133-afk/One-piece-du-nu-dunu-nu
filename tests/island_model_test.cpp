@@ -147,5 +147,15 @@ int main() {
         island.supplyQuestCompleted,
         "return path exits island while preserving in-memory visit and quest state");
 
-    std::cout << "Island model tests: PASS (25 scenarios)\n";
+    const auto reentered = enterFirstIsland(dockedVoyage, anchored, island);
+    expect(reentered.entered && reentered.landmarkInspected &&
+        reentered.villageNpcMet && reentered.supplyQuestAccepted &&
+        reentered.supplyCacheFound && reentered.supplyQuestCompleted &&
+        reentered.seaShellCollected && reentered.berries == 50,
+        "re-entering the island preserves quest, discovery, and berry progress");
+    expect(near(reentered.playerPosition.x, 160.0f) &&
+        near(reentered.playerPosition.y, 110.0f),
+        "re-entering the island resets only the player spawn position");
+
+    std::cout << "Island model tests: PASS (27 scenarios)\n";
 }
