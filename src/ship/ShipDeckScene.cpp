@@ -173,13 +173,15 @@ public:
 
         if (frame.interaction.activated && !m_helmWasActivated) {
             m_helmWasActivated = true;
-            if (m_voyage.destinationReached && !m_sailing.underway) {
+            if (m_voyage.destinationReached &&
+                !m_sailing.underway && !m_voyage.docked) {
                 m_voyage = dockAtDestination(m_voyage, m_sailing);
                 if (m_status) {
                     m_status->setString("Ship docked at East Blue Island!");
                 }
             } else {
                 m_sailing = setUnderway(m_sailing, !m_sailing.underway);
+                if (m_sailing.underway) m_voyage.docked = false;
                 if (m_status) {
                     m_status->setString(
                         m_sailing.underway
