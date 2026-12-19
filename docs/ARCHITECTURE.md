@@ -30,3 +30,15 @@ The core game loop must be fully usable with networking unavailable. No startup,
 
 ## Future sailing slice
 After the deck is stable: docked-to-sailing transition, readable heading/speed, and deterministic travel between a small set of test destinations. No real-time server simulation.
+
+## Player-data safety (non-negotiable)
+The mod must never delete, overwrite, reset, migrate, or otherwise modify Geometry Dash's own account data, level data, settings, or native save files.
+
+- **Separate storage:** Grand Adventure progress must live only in a dedicated mod-owned storage location/key namespace. Never reuse Geometry Dash's native save paths, keys, or account/profile storage.
+- **No destructive operations:** no broad directory clearing, wildcard deletion, native save replacement, or automatic reset. Any future “reset adventure” action may affect only Grand Adventure's own data and must require clear user confirmation.
+- **Safe writes:** use versioned mod-owned data, validate before loading, and write atomically where supported. Keep a recoverable prior copy before replacing a valid mod save; if data is corrupt or an update fails, preserve the original bytes and fall back safely rather than deleting or silently overwriting them.
+- **Compatibility:** upgrades must be additive and backward-compatible where possible. Never attempt to “repair” Geometry Dash saves.
+- **Uninstall behavior:** removing the mod must not touch Geometry Dash data. Explain separately what happens to mod-owned adventure progress; do not run cleanup against game-owned storage.
+- **Verification gate:** before adding persistence, review every file/storage API call and test that startup, save, load, upgrade, corruption recovery, and any reset path cannot touch native Geometry Dash data. Do not call data safety verified until these checks are actually run.
+
+**Current status:** the first ship-deck prototype has no persistence or save-file operations. This is a favorable starting point, not proof of full-mod safety; future persistence must follow the rules above.
