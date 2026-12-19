@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 
 #include "DeckFrame.hpp"
@@ -314,8 +315,10 @@ private:
             auto* wave = m_oceanWaves[i];
             if (!wave) continue;
 
+            const float unwrappedX =
+                static_cast<float>(i) * 97.0f - offset;
             const float rawX = std::fmod(
-                static_cast<float>(i) * 97.0f - offset + width,
+                std::fmod(unwrappedX, width) + width,
                 width
             );
             const std::size_t row = i % 6;
