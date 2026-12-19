@@ -41,8 +41,8 @@ int main() {
         "quest tracker points back to the sailor after finding the cache");
     questText.supplyQuestCompleted = true;
     expect(std::string(firstIslandQuestObjective(questText)) ==
-        "QUEST COMPLETE: East Blue supplies recovered!",
-        "quest tracker displays the completed state");
+        "QUEST COMPLETE: +50 BERRIES!",
+        "quest tracker displays the completed reward");
 
     auto island = enterFirstIsland(dockedVoyage, anchored);
     expect(island.entered && near(island.playerPosition.x, 160.0f) &&
@@ -110,13 +110,17 @@ int main() {
 
     island.playerPosition = kFirstIslandNpc.position;
     island = interactWithVillageNpc(island, true);
-    expect(island.supplyQuestCompleted,
-        "returning to the NPC with the cache completes the quest");
+    expect(island.supplyQuestCompleted && island.berries == 50,
+        "returning to the NPC completes the quest and grants 50 berries");
+
+    island = interactWithVillageNpc(island, true);
+    expect(island.berries == 50,
+        "repeated NPC interaction cannot duplicate the quest reward");
 
     island = returnToShip(island);
     expect(!island.entered && island.landmarkInspected &&
         island.supplyQuestCompleted,
         "return path exits island while preserving in-memory visit and quest state");
 
-    std::cout << "Island model tests: PASS (20 scenarios)\n";
+    std::cout << "Island model tests: PASS (21 scenarios)\n";
 }
