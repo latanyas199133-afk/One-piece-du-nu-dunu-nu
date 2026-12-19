@@ -48,5 +48,5 @@ int main() {
     owners.clear();
     assert(!owners.ownsJoystick(&extraTouch));
 
-    std::cout << "Touch ownership tests: PASS (7 scenarios)\\n";
+    std::cout << "Touch ownership tests: PASS (7 scenarios)\n";
 }
