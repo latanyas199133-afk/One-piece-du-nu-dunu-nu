@@ -1,4 +1,7 @@
 #include <Geode/Geode.hpp>
+#include <Geode/ui/Button.hpp>
+
+#include <algorithm>
 
 #include "DeckFrame.hpp"
 
