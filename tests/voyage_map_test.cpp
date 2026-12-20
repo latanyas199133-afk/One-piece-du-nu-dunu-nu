@@ -102,7 +102,7 @@ int main() {
         VoyageState{}, SailingState{},
         VoyageDestination{{0.0f, 10.0f}, -1.0f}, 0.05f
     );
-    expect(near(updated.distanceToDestination, 0.0f) &&
+    expect(std::isinf(updated.distanceToDestination) &&
         !updated.destinationReached,
         "invalid destination radius fails closed");
 
