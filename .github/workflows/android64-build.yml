@@ -20,7 +20,7 @@ jobs:
 
       - name: Build with the Geode SDK version declared in mod.json
         id: build
-        uses: geode-sdk/build-geode-mod@main
+        uses: geode-sdk/build-geode-mod@dce36b35e1c3d9d8af92347760b12eba3caf4004
         with:
           sdk: given
           target: Android64
