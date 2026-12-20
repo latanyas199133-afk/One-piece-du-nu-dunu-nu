@@ -66,8 +66,8 @@ int main() {
 
     auto targetMove = island;
     targetMove = moveIslandPlayerTowardTarget(targetMove, {190.0f, 110.0f}, 0.05f);
-    expect(near(targetMove.playerPosition.x, 167.5f),
-        "touch-target movement advances toward a fixed destination");
+    expect(near(targetMove.playerPosition.x, 182.5f),
+        "touch-target movement advances from the current position toward a fixed destination");
     targetMove = moveIslandPlayerTowardTarget(targetMove, {190.0f, 110.0f}, 1.0f);
     expect(near(targetMove.playerPosition.x, 190.0f),
         "touch-target movement stops exactly at the destination without overshooting");
