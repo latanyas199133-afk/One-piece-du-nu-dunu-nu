@@ -65,6 +65,11 @@ Non-negotiable: never delete, overwrite, reset, migrate, or otherwise modify Geo
 
 The source guard and source review are not proof of absolute safety. The mod has not been installed or run on the target device, the exact SDK-linked runtime behavior has not been exhaustively audited, and no secondary-account/device test has been performed. Full data safety remains NOT VERIFIED. Do not offer an installer as ready or ask the player to install it until the required safety and runtime checks are complete.
 
+## Android test preparation
+
+- [x] Draft a non-primary, isolated Android test procedure with CI/artifact gates, profile separation, staged gameplay checks, and native-save hash comparisons.
+- See [ANDROID_TEST_PLAN.md](ANDROID_TEST_PLAN.md). This is a plan only; no device test has been run.
+
 ## Next vertical slice
 
 1. Verify the newly pinned bindings revision by completing the Android arm64 build and logic test workflows.
