@@ -20,6 +20,12 @@ bool near(float a, float b, float epsilon = 0.001f) {
 
 int main() {
     const VoyageDestination island{{0.0f, 100.0f}, 10.0f};
+    expect(std::isinf(distanceBetween(
+        WorldPoint{NAN, 0.0f}, WorldPoint{0.0f, 0.0f}
+    )), "invalid coordinates produce an infinite distance, never false proximity");
+    expect(std::isinf(distanceBetween(
+        WorldPoint{0.0f, 0.0f}, WorldPoint{INFINITY, 0.0f}
+    )), "infinite coordinates produce an infinite distance");
     VoyageState voyage{};
 
     auto updated = updateVoyage(voyage, SailingState{}, island, 0.05f);
@@ -104,5 +110,5 @@ int main() {
     expect(!distantVoyage.docked,
         "ship cannot dock outside the destination arrival radius");
 
-    std::cout << "Voyage map tests: PASS (11 scenarios)\n";
+    std::cout << "Voyage map tests: PASS (13 scenarios)\n";
 }

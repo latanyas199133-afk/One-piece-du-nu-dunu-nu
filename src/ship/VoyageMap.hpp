@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include "SailingModel.hpp"
 
@@ -33,7 +34,7 @@ inline constexpr float kVoyageWorldLimit = 1000.0f;
 ) noexcept {
     if (!std::isfinite(a.x) || !std::isfinite(a.y) ||
         !std::isfinite(b.x) || !std::isfinite(b.y)) {
-        return 0.0f;
+        return std::numeric_limits<float>::infinity();
     }
     return std::hypot(b.x - a.x, b.y - a.y);
 }

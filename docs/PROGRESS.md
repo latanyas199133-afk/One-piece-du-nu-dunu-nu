@@ -109,3 +109,10 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [ ] Separately installed Geode loader and host dependency binary audit remains outstanding.
 - [ ] Isolated Android device/profile path verification, runtime gameplay, and native-save hash comparison remain outstanding. No installation or gameplay test has been performed.
 - Full player-data safety remains **NOT VERIFIED**.
+
+
+## Voyage distance fail-closed hardening
+
+- [x] Changed the standalone voyage distance helper to return positive infinity for non-finite coordinates instead of zero. Invalid positions can no longer look like a zero-distance/nearby result to future callers.
+- [x] Added two regression scenarios covering NaN and infinite coordinates; the voyage test program now reports 13 scenarios and the full suite target is 81 scenarios across 8 programs.
+- [ ] CI for this change is pending; no local or Android runtime test is claimed here.
