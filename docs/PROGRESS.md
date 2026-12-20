@@ -2,6 +2,11 @@
 
 Last reviewed: 2026-12-20
 
+## Latest CI status
+
+- [x] On commit `dcfe553e8862383172c4343faeb757dc8308ee95`, Ship Deck Logic Tests passed (run `50662259212`) and Android arm64 Geode Build passed (run `50662259159`).
+- [x] Downloaded and statically inspected the exact Android artifact from run `50662259159`; see [BINARY_AUDIT.md](BINARY_AUDIT.md) for artifact IDs, SHA-256 hashes, ELF details, dynamic dependencies, and limits.
+
 ## Current implementation
 
 - [x] Geode CMake project and mod manifest target Android arm64, Geometry Dash 2.2081, and Geode 5.0.0.
@@ -52,12 +57,13 @@ Non-negotiable: never delete, overwrite, reset, migrate, or otherwise modify Geo
 - [x] The SDK v5.0.0 CMake dependency declarations were inspected. Its GeodeBindings target links fmt 12.1.0, TulipHook 3.1.7, mat-json, nontype_functional at `6d1d08c`, GeodeResult 1.4.1, asp2 at `70fa109`, and arc 1.5.3. These are SDK build/link inputs, not evidence that each contributes executable runtime code to this mod.
 - [x] The build workflow now pins the Geode bindings source revision to `6a18740ca02332f6a2424fb14b8db39060717cb0`; the pin is verified against the SDK's `GEODE_BINDINGS_REPO_PATH` override and the target 2.2081 binding directory.
 - [x] Confirm the pinned bindings revision builds successfully in the Android arm64 CI workflow (run `50661488366`) and the logic-test workflow (run `50661488370`).
-- [ ] Audit the final packaged loader and all SDK-linked components at binary level for file access, persistence, networking, and process execution; source/CMake review is not a complete binary or transitive-runtime audit.
+- [x] Static-review the actual packaged Grand Adventure Android arm64 shared object for direct file, network, process, and native-save imports; see `docs/BINARY_AUDIT.md`.
+- [ ] Audit the separately installed Geode loader binary and host SDK-linked runtime components at binary level; the `.geode` artifact does not contain `Geode.android64.so`.
 - Important SDK behavior confirmed in pinned Geode v5.0.0 source: `Mod::Impl::setup()` sets the mod save path to `dirs::getModsSaveDir() / metadata.getID()`, creates that directory, and automatically calls `loadData()`. `Mod::Impl::saveData()` writes `settings.json` and `saved.json` there through Geode's safe-write helper. The actual manifest ID is `grand-adventure.one-piece`, so the project-specific path is `<Geode save root>/geode/mods/grand-adventure.one-piece` (not the earlier shorthand/example ID). Therefore Geode performs standard loader-managed mod-file I/O even though Grand Adventure gameplay code does not implement custom persistence; this corrects the earlier overly broad description that the prototype had no save-file operations. `Mod::uninstall(true)` can remove this mod-specific save directory, so no custom uninstall/reset flow should be added without explicit safeguards. The Android SDK also provides generic `utils::game::exit/restart` helpers that call `AppDelegate::trySaveGame(true)` when asked to save; a scan of this project's current runtime source found no calls to those helpers. These are SDK capabilities and do not demonstrate that this mod reads or writes native Geometry Dash save files.
 - The runtime-source guard now also rejects Geode saved-value/container APIs and Geode game exit/restart helpers (which can call the game's `trySaveGame(true)`), in addition to file streams/filesystem, Cocos `FileUtils`, persistence, network, and process patterns. This is a defense-in-depth pattern scan, not a binary audit or proof of absolute safety.
 - [x] Inspect Geode SDK v5.0.0 mod save lifecycle and directory construction: the loader assigns each mod `<Geode save root>/geode/mods/<manifest-id>`, creates the directory, loads `settings.json` and `saved.json`, and writes those files through its standard `saveData()` lifecycle. This is SDK-managed I/O, not custom adventure progress.
 - [x] Trace the Android save-root resolution through both Geode SDK v5.0.0 (`119f97ca89fbd9ad0d34f76e54439b3f6b72432d`) and the public Geode Android launcher source. The SDK calls JNI `GeodeUtils.getBaseDirectory()`; the launcher returns either `context.getExternalFilesDir(null).parentFile` for its Google Play build or `context.externalMediaDirs.first()` otherwise, and may append `profiles/<currentProfile>` when a profile is active. The SDK then uses `<base>/save`; Geode mod data is `<base>/save/geode/mods/grand-adventure.one-piece`. The launcher separately references Geometry Dash native save files as `<base>/save/CCGameManager.dat` and `<base>/save/CCLocalLevels.dat`, so the mod folder is a sibling directory under the same save root, not a separate root. The SDK's hard-coded fallback when the JNI call is unavailable is `/storage/emulated/0/Android/data/com.geode.launcher/files`; normal path selection can differ by launcher build/profile. This source trace shows intended directory separation but is not device proof or a complete safety guarantee.
-- [ ] Inspect the packaged loader binary and verify the resolved base/save paths on a dedicated test device/profile; source-level path tracing alone is not binary or device verification.
+- [ ] Inspect the separately installed loader binary and verify the resolved base/save paths on a dedicated test device/profile; the current artifact audit covers only the mod shared object.
 - [x] Correct the project-specific SDK save path using `mod.json`: `<Geode save root>/geode/mods/grand-adventure.one-piece`.
 - [ ] Audit every future custom storage API before adventure persistence is introduced.
 - [ ] Test save/load/upgrade/corruption/reset/uninstall behavior using only mod-owned storage and verify native Geometry Dash data remains unchanged.
@@ -73,7 +79,7 @@ The source guard and source review are not proof of absolute safety. The mod has
 ## Next vertical slice
 
 1. Verify the newly pinned bindings revision by completing the Android arm64 build and logic test workflows.
-2. Audit the Geode loader platform binary and SDK-linked components, distinguishing build-time tools from code actually linked into the mod/runtime.
+2. Audit the separately installed Geode loader platform binary and host SDK-linked components; the Grand Adventure `.so` has had a limited static import review, but the loader is not bundled in the `.geode` artifact.
 3. Define a controlled Android test setup that does not use the player's primary Geometry Dash data.
 4. Only after the safety review, verify startup, scene lifecycle, multi-touch cancellation, and responsive layout on an isolated test device/account.
 5. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
