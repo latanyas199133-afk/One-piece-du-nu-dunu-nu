@@ -58,3 +58,28 @@ Not completed:
 - Any claim that the user's primary Geometry Dash data is protected in every runtime scenario.
 
 Do not install this artifact on a primary Geometry Dash profile. Follow `ANDROID_TEST_PLAN.md` only after the remaining safety gates are satisfied.
+
+
+## Follow-up host/launcher source review (2026-12-20)
+
+This is a source review of the public Android launcher release tag **1.9.1** (published 2026-11-25) and the Geode loader source tag **v5.0.0**. It is not a binary audit of the APK or the loader shared object installed on the player's device.
+
+### Android launcher 1.9.1
+
+- `LaunchUtils.getBaseDirectory` selects a base directory under the app's external-files parent for the Google Play build, or the first external media directory for the other build. If a launcher profile is active, it appends `profiles/<profile-id>/` and creates that directory. The launcher JNI exposes this base directory to Geode.
+- The native Geometry Dash save directory is `<active base directory>/save/`, containing `CCGameManager.dat` and `CCLocalLevels.dat`. Geode's mod save directory is a separate sibling namespace under `<active base directory>/save/geode/mods/grand-adventure.one-piece/` according to the reviewed SDK path construction.
+- The launcher source contains an optional cloud-backup workflow which opens and reads both native save files and submits their contents to the game's account-backup endpoint. This is launcher functionality, not code in Grand Adventure. The source review does not establish whether that feature is enabled or invoked on any particular user's device.
+- The launcher release tag is public and identifiable, but the user's installed launcher version/build/profile is unknown. Therefore this source review cannot establish the actual active path or exact host binary on the user's device.
+
+### Geode loader v5.0.0 source review
+
+- Startup creates Geode-owned directories and removes a stale Geode v2 index directory when present.
+- The reviewed loader reset path removes Geode's mod-runtime and temporary directories.
+- Per-mod save data is created/loaded/saved beneath the mod-specific ID directory; explicit uninstall-with-delete-save-data removes that mod-specific directory.
+- These reviewed cleanup paths are distinct from the native `save/CCGameManager.dat` and `save/CCLocalLevels.dat` files. This is source-level path evidence, not proof against all runtime bugs or behavior in other launcher/host versions.
+
+### Updated conclusion
+
+The host-source review clarifies the directory boundary and confirms that the launcher itself has a separate optional native-save cloud-backup feature. It does not show a call path from Grand Adventure to that feature. The mod's own binary review remains limited to the older exact artifact documented above; the latest commit has a fresh successful CI build, but its new artifact has not been downloaded and re-audited yet.
+
+**Player-data safety remains NOT VERIFIED.** Still outstanding: binary inspection of the exact installed launcher/loader, confirmation of the active profile and resolved save root on a spare device, isolated install/load/gameplay, and before/after native-save hashes. Do not install on the primary profile.

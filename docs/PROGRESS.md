@@ -83,3 +83,17 @@ The source guard and source review are not proof of absolute safety. The mod has
 3. Define a controlled Android test setup that does not use the player's primary Geometry Dash data.
 4. Only after the safety review, verify startup, scene lifecycle, multi-touch cancellation, and responsive layout on an isolated test device/account.
 5. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
+
+
+## 2026-12-20 follow-up verification
+
+- [x] Latest commit `a4ea2b20a96cbf47e12aac5d693d62b388cc31c7`: Android arm64 Geode Build run `50662573878` completed successfully; all job steps, including package upload, passed.
+- [x] Same commit: Ship Deck Logic Tests run `50662573891` completed successfully; source-pattern safety guard and all logic-test steps passed.
+- [x] Reviewed Android launcher source at public release tag `1.9.1` and Geode loader source at `v5.0.0`; see the follow-up section in `docs/BINARY_AUDIT.md`.
+- The launcher selects a profile-specific base directory when a profile is active. Native GD saves are under that base's `save/` folder; Geode mod saves are under the distinct `save/geode/mods/<mod-id>/` namespace.
+- The launcher source contains an optional cloud-backup path that reads native `CCGameManager.dat` and `CCLocalLevels.dat` and submits them to the account-backup endpoint. This is launcher functionality, not a Grand Adventure call path; whether it is enabled/used on the user's device is unknown.
+- The exact installed launcher version, active profile, and device-resolved save path remain unknown. The launcher review is source-level, not an audit of the user's installed APK or loader binary.
+- [ ] Download and inspect the exact latest commit's Android package binary (the prior package audit was for commit `dcfe553...`, not `a4ea2...`).
+- [ ] Audit the separately installed Geode loader and host dependency binaries.
+- [ ] Verify active profile/path on a spare device, then perform isolated runtime checks and compare native save hashes before/after.
+- Runtime install, Android gameplay, and player-data safety remain **NOT VERIFIED**. No install or gameplay tests were performed during this review.
