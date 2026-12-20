@@ -175,3 +175,14 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Android arm64 Geode Build run `50665312976` passed, including the build/package workflow.
 - [ ] Android device install/load, touch/multi-touch gameplay, scene re-entry, and player-data safety verification remain outstanding. No device test was performed; do not install on the primary profile.
 - The CI artifact is a successful build output, not a device-verified release. Full player-data safety remains **NOT VERIFIED**.
+
+
+## Contextual island prompts (2026-12-20)
+
+- [x] Added contextual, state-aware interaction text for the sailor, quest acceptance/return, supply cache, landmark sign, and seashell.
+- [x] Added seven focused prompt scenarios to the island model tests.
+- [x] Corrected test setup so prompt-state assertions do not mutate the independent island-entry spawn assertion.
+- [x] Latest logic run `50665666342` passed all eight test programs. Island model reports 34 scenarios.
+- [ ] Android arm64 build run `50665666311` was still in progress at last check.
+- [ ] Corrected aggregate scenario count: previous baseline was 89; seven new island prompt scenarios make the current total 96. The runner's printed aggregate was stale and is being corrected. No change to test pass/fail outcomes.
+- [ ] Device install/load and isolated-profile player-data safety verification remain outstanding.
