@@ -228,6 +228,9 @@ public:
             m_destination,
             std::clamp(dt, 0.0f, 0.05f)
         );
+        // Re-arm the arrival notification after sailing back outside the
+        // destination radius, so a later approach is announced again.
+        if (!m_voyage.destinationReached) m_destinationWasReached = false;
         if (m_voyage.destinationReached && !m_destinationWasReached) {
             m_destinationWasReached = true;
             if (m_status) {
