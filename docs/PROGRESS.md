@@ -124,4 +124,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Invalid ship coordinates or invalid destination data now clear `destinationReached` and set distance to positive infinity, preventing a stale arrival flag from authorizing docking after the voyage data becomes invalid.
 - [x] Added three regression scenarios: invalid ship coordinates clear arrival state, invalid coordinates cannot dock, and invalid destination data clears stale arrival state.
 - [x] Voyage map test program now reports 16 scenarios; full suite target is 84 scenarios across 8 test programs.
-- [ ] CI for commit `5a525bb2d062d3c5dfb0573f8a021c8abe3dcac4` is pending. No local or Android runtime test is claimed.
+- [x] The first logic-test run for commit `5a525bb2d062d3c5dfb0573f8a021c8abe3dcac4` exposed an outdated assertion that still expected zero distance for an invalid destination radius; the source guard passed, but the logic test failed at that assertion (run `50663684694`).
+- [x] Updated the invalid-radius regression assertion to expect positive infinity, matching the fail-closed behavior, in commit `3c501c8a08729f211ec17c4d7c92a1ca90099210`.
+- [ ] CI for the corrected test and latest source is pending. No local or Android runtime test is claimed.
