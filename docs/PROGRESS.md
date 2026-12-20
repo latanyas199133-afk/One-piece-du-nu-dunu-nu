@@ -27,12 +27,11 @@ Last reviewed: 2026-12-20
 
 ## Latest verification
 
-- On commit e7cfa283db19e18d5b096195d7d154e910bb2706, the Android arm64 Geode build passed (workflow run 50459875487) and the C++23 logic suite plus source-pattern guard passed (workflow run 50459875496). These checks cover the docked first-island scene before the new NPC quest slice.
-- The first-island model includes the 50-berry quest reward, gated sea-shell discovery, and in-memory progress restoration across ship/island scene transitions.
-- Logic CI and the player-data source-pattern guard passed for the quest tracker and reward test suite on commit b83f11d1cd10be5c808bd383a22ddc7825a07f76 (run 50460625907). An earlier intermediate reward commit had an outdated expected tracker string; the test was corrected and the later full-suite run passed.
-- The Android arm64 Geode build passed on commit 3081ee3bdac5f7bf5120821b2740306fbe8e1e67 (run 50460174938), which includes the NPC quest and independent island walking-touch ownership. The Android arm64 build and logic suite both passed on the latest quest tracker/reward commit c9f57bb4ac55a50d3898449117b5ddc8f5842da6 (runs 50460663621 and 50460663618). The new sea-shell discovery is newer and awaits CI.
-- Latest commit 4db233edb4e1b9ab3a560bd2a2187526fc704c65 passed the Android arm64 Geode build (run 50461127238) and C++23 logic suite plus player-data source-pattern guard (run 50461127237). The suite reported 77 scenarios across 8 programs before the island re-entry regression was added.
-- Real-device behavior remains untested.
+- Latest commit: `de153b958d024d7bd531accc1e0bd22c32cea4dd` (`Preserve island state when returning scene cannot be created`).
+- Android arm64 build passed on that commit using the Geode SDK declared by the project. The C++ shared library linked and the `.geode` package was created successfully. GitHub Actions artifact: `grand-adventure-android64.zip`, artifact ID `17380111109`, uploaded size 1,885,987 bytes.
+- C++23 logic tests and the player-data source-pattern guard passed on the same commit. The suite reported 79 scenarios across 8 test programs: touch ownership (7), sailing model (15), voyage map (11), and island model (27), plus the remaining programs in the runner.
+- The source-pattern guard reported no prohibited file-I/O, persistence, network, or process patterns. It explicitly is not a complete security audit or proof of zero risk.
+- These are CI build and automated logic results only. No Android device install, launch, touch interaction, scene transition, or gameplay test has been performed. Runtime compatibility and player-data safety remain NOT VERIFIED.
 
 ## Player-data safety
 
@@ -50,6 +49,6 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 ## Next vertical slice
 
-1. Finish the Android arm64 build for the live quest tracker and 50-berry reward slice.
-2. Validate island/ship scene lifecycle, restored in-memory quest state, multi-touch cancellation, and responsive layout on a real Android device.
+1. Complete a dependency/runtime review and define a controlled Android test setup that does not use the player's primary Geometry Dash data.
+2. Only after that review, verify startup, scene lifecycle, multi-touch cancellation, and responsive layout on an isolated test device/account.
 3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
