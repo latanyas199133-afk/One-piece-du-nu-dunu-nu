@@ -28,12 +28,12 @@ Last reviewed: 2026-12-20
 
 ## Latest verification
 
-- Latest commit: `c2c07fef364c8f9426f4a1ce523336f969812871` (`Pin Geode build action to verified revision`).
-- The Android arm64 workflow passed on this commit. It compiled `ShipDeckScene.cpp`, linked `grand-adventure.one-piece.android64.so`, packaged `grand-adventure.one-piece.geode`, and uploaded `grand-adventure-android64.zip` (artifact ID `17379787441`, uploaded size 1,885,986 bytes; SHA-256 `c6441a95a3b628f87a794e88d630097eaaa432084e5d0688f8e411916845b9b1`).
-- C++23 logic tests and the player-data source-pattern guard passed on the same commit. The suite reported 79 scenarios across 8 test programs: touch ownership (7), sailing model (15), voyage map (11), and island model (27), plus the other four test programs.
+- Latest code commit with recorded checks: `c2c07fef364c8f9426f4a1ce523336f969812871` (`Pin Geode build action to verified revision`).
+- The Android arm64 workflow passed on that code commit. It compiled `ShipDeckScene.cpp`, linked `grand-adventure.one-piece.android64.so`, packaged `grand-adventure.one-piece.geode`, and uploaded `grand-adventure-android64.zip` (artifact ID `17379787441`, uploaded size 1,885,986 bytes; SHA-256 `c6441a95a3b628f87a794e88d630097eaaa432084e5d0688f8e411916845b9b1`).
+- C++23 logic tests and the player-data source-pattern guard passed on the same code commit. The suite reported 79 scenarios across 8 test programs: touch ownership (7), sailing model (15), voyage map (11), and island model (27), plus the other four test programs.
 - The source-pattern guard reported no prohibited file-I/O, persistence, network, or process patterns. It explicitly is not a complete security audit or proof of zero risk.
 - These are CI build and automated logic results only. No Android device install, launch, touch interaction, scene transition, or gameplay test has been performed. Runtime compatibility and player-data safety remain NOT VERIFIED.
-- The Geode build action is pinned to verified upstream commit `dce36b35e1c3d9d8af92347760b12eba3caf4004`. The CI build still invokes other external GitHub Actions and tool downloads; this is build infrastructure, not evidence of runtime dependencies being bundled in the mod.
+- The Geode build action is pinned to upstream commit `dce36b35e1c3d9d8af92347760b12eba3caf4004`. The CI build still invokes external GitHub Actions and tool downloads; this is build infrastructure, not evidence of runtime dependencies being bundled in the mod.
 
 ## Player-data safety
 
@@ -43,16 +43,20 @@ Non-negotiable: never delete, overwrite, reset, migrate, or otherwise modify Geo
 - [x] Future adventure progress is required to use a dedicated mod-owned storage namespace only.
 - [x] A defense-in-depth source-pattern guard runs in CI and checks runtime source for common file, persistence, network, and process APIs.
 - [x] Manual source review of all tracked runtime source files found no intended file I/O, save/load, network request, shell/process execution, or native Geometry Dash save access.
-- [x] The current CMake project declares the Geode SDK as its build dependency and no additional third-party runtime library dependency; this is a manifest/build-file review, not a transitive Geode SDK audit.
-- [ ] Audit Geode SDK and bundled/transitive runtime behavior before treating safety as verified.
+- [x] The project CMake file declares the Geode SDK as its build dependency and no additional third-party runtime library dependency.
+- [x] The Geode SDK v5.0.0 tag resolves to commit `119f97ca89fbd9ad0d34f76e54439b3f6b72432d`; the Android build action requests the SDK version declared in `mod.json` (`sdk: given`).
+- [x] The SDK v5.0.0 CMake dependency declarations were inspected. Its GeodeBindings target links fmt 12.1.0, TulipHook 3.1.7, mat-json, nontype_functional at `6d1d08c`, GeodeResult 1.4.1, asp2 at `70fa109`, and arc 1.5.3. These are SDK build/link inputs, not evidence that each contributes executable runtime code to this mod.
+- [ ] Confirm the exact Geode bindings revision used by the CI build. The SDK v5.0.0 CMake defaults to the bindings repository's moving `main` branch when `GEODE_BINDINGS_REPO_PATH` is not supplied; the build action's environment/override behavior has not been verified.
+- [ ] Audit the linked SDK platform binary and all SDK-linked components for file access, persistence, networking, and process execution; the SDK source/CMake review so far is not a complete binary or transitive-runtime audit.
 - [ ] Audit every future storage API before persistence is introduced.
 - [ ] Test save/load/upgrade/corruption/reset/uninstall behavior using only mod-owned storage and verify native Geometry Dash data remains unchanged.
 - [ ] Complete target-device runtime testing using an isolated test environment.
 
-The source guard and source review are not proof of absolute safety. The mod has not been installed or run on the target device, Geode SDK/runtime behavior has not been exhaustively audited, and no secondary-account/device test has been performed. Full data safety remains NOT VERIFIED. Do not offer an installer as ready or ask the user to install it until the required safety and runtime checks are complete.
+The source guard and source review are not proof of absolute safety. The mod has not been installed or run on the target device, the exact bindings revision and full SDK-linked runtime behavior have not been exhaustively audited, and no secondary-account/device test has been performed. Full data safety remains NOT VERIFIED. Do not offer an installer as ready or ask the player to install it until the required safety and runtime checks are complete.
 
 ## Next vertical slice
 
-1. Continue the dependency/runtime review and define a controlled Android test setup that does not use the player's primary Geometry Dash data.
-2. Only after that review, verify startup, scene lifecycle, multi-touch cancellation, and responsive layout on an isolated test device/account.
-3. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
+1. Identify and pin or otherwise verify the exact Geode bindings revision used by the build, then continue auditing the linked SDK/runtime components.
+2. Define a controlled Android test setup that does not use the player's primary Geometry Dash data.
+3. Only after the safety review, verify startup, scene lifecycle, multi-touch cancellation, and responsive layout on an isolated test device/account.
+4. Keep all progress in memory until the full mod-owned persistence safety audit and test plan are ready.
