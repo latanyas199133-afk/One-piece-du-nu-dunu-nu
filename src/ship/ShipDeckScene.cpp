@@ -848,10 +848,31 @@ private:
             m_state.playerPosition.y * m_scaleY - 12.0f);
     }
     void returnToShipScene() {
-        m_state = returnToShip(m_state);
+        // Build the destination first. If scene/layer allocation fails, leave
+        // the current island state untouched so the player can keep playing.
+        auto returningState = returnToShip(m_state);
         auto* scene = CCScene::create();
-        auto* deck = ShipDeckLayer::create(m_voyage, m_sailing, m_state);
-        if (!scene || !deck) return;
+        if (!scene) {
+            FLAlertLayer::create(
+                "Grand Adventure",
+                "The ship could not be opened. Your island progress is unchanged.",
+                "OK"
+            )->show();
+            return;
+        }
+
+        auto* deck = ShipDeckLayer::create(
+            m_voyage, m_sailing, returningState
+        );
+        if (!deck) {
+            FLAlertLayer::create(
+                "Grand Adventure",
+                "The ship could not be opened. Your island progress is unchanged.",
+                "OK"
+            )->show();
+            return;
+        }
+
         scene->addChild(deck);
         CCDirector::sharedDirector()->replaceScene(scene);
     }

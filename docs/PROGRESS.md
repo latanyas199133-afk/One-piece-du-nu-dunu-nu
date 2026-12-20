@@ -1,6 +1,6 @@
 # Development Progress
 
-Last reviewed: 2026-12-19
+Last reviewed: 2026-12-20
 
 ## Current implementation
 
@@ -19,6 +19,7 @@ Last reviewed: 2026-12-19
 - [x] A live quest tracker now displays the next objective at each stage: meet the sailor, accept the request, find the cache, return it, and quest complete. The island prompt now explains walking and marker interactions.
 - [x] Completing the first village quest grants 50 berries in the in-memory island state. The reward is one-time only; repeated NPC interactions cannot duplicate it. No currency or quest progress is written to disk.\n- [x] A small sea-shell discovery is unlocked after inspecting the island sign; the player must walk to it and interact nearby. Collection is one-time and remains in memory only.
 - [x] Returning to the ship and re-entering the island preserves quest, berry, sign, and sea-shell progress in memory; the player respawns at the island entrance. No persistence or native save access was added.
+- [x] Returning from the island now creates the destination ship scene before switching scenes; if scene/layer creation fails, the current island state is left untouched and an error message is shown.
 - [ ] Multi-touch walking/interaction behavior, touch cancellation, scene re-entry, and real-device layout still need Android gameplay verification.
 - [ ] A player-visible map/route selector and docking animation are not implemented yet.
 - [ ] No 3D world or 3D rendering has been implemented. Current scenes are 2D.
