@@ -113,3 +113,20 @@ The Android arm64 artifact from the current main commit `8e28540a46531bd987f7f4d
 - This current-main artifact therefore contains the same mod executable binary as the previous audit; the outer/package archive hashes differ, but the ELF bytes are identical.
 
 This is a repeat inspection of the mod's own ELF, not an audit of the separately installed Geode loader or launcher APK. **Player-data safety remains NOT VERIFIED**, and no device installation or gameplay test has occurred.
+
+
+## Route-guidance build artifact audit (2026-12-20)
+
+The Android arm64 artifact for current main commit `a4a2b599bf247c7dba8815fe3399f08c7a783537` was downloaded from successful workflow run `50664287315` and inspected after the route-bearing HUD change.
+
+- Artifact ID: `17381393104`, name `grand-adventure-android64`.
+- Outer ZIP: 1,886,326 bytes; SHA-256 `fd7c088bb2c7a445b9172b924590f962fc654879c65df64caba2c79f5f24e474`.
+- Inner `grand-adventure.one-piece.geode`: 1,896,535 bytes; SHA-256 `3fd82f2e87a808dbda01720db5ab5b8310604e677607aa19ba491019c140c8a4`.
+- Shared object `grand-adventure.one-piece.android64.so`: 6,868,128 bytes; SHA-256 `f2d51df1b15ea5e8b1fb643b652c2ce0ddec5093acdb61462655595578392085`.
+- ELF: 64-bit little-endian AArch64, Android API 23, NDK r29, Build ID `89cd0f86d89e622fbf08861bd71f15c60286b9a2`, with debug information.
+- Manifest: mod ID `grand-adventure.one-piece`, version `v0.1.0`, Geode `5.0.0`, Android Geometry Dash `2.2081`.
+- Package entries are the shared object, `mod.json`, `.geode_cache`, and `about.md`; no other executable or bundled asset files were present.
+- Direct dependencies remain `libc.so`, `libcocos2dcpp.so`, `libfmod.so`, `libGLESv2.so`, `liblog.so`, `Geode.android64.so`, `libm.so`, `libc++_shared.so`, and `libdl.so`.
+- The undefined dynamic-symbol scan found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, or native Geometry Dash save-helper imports. It includes `dlopen`, `dlsym`, `__register_atfork`, and ordinary Cocos/Geode symbols. This scan cannot rule out indirect or runtime-resolved behavior.
+
+This is a static audit of the exact Grand Adventure mod binary only. It is not an audit of the separately installed Geode loader, launcher APK, or runtime behavior. **Player-data safety remains NOT VERIFIED**; isolated device/profile verification and before/after native-save hashes are still outstanding.

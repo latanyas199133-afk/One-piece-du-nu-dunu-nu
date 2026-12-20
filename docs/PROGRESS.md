@@ -134,5 +134,12 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Added a deterministic absolute bearing helper from the ship to the East Blue Island destination, using the sailing convention (0° north, 90° east, clockwise).
 - [x] The ship HUD now displays both remaining distance and route bearing so the player can steer toward the island instead of relying on distance alone.
 - [x] Added five route-bearing regression scenarios for north/east/south/west and invalid coordinates; the voyage test program now reports 21 scenarios and the suite target is 89 scenarios across 8 programs.
-- [ ] CI verification for this change is pending. The feature is implemented but not yet marked tested or playtested.
+- [x] CI verification passed on commit `a4a2b599bf247c7dba8815fe3399f08c7a783537`: logic tests run `50664287297` and Android arm64 build run `50664287315` both succeeded.
 - Android install, device gameplay, multi-touch verification, and player-data safety remain NOT VERIFIED; no installer is ready for primary-profile use.
+
+
+## Route-guidance artifact review (2026-12-20)
+
+- [x] Downloaded and inspected exact Android arm64 artifact `17381393104` from successful run `50664287315`; recorded ZIP/package/ELF hashes and metadata in `docs/BINARY_AUDIT.md`.
+- [x] Rechecked the packaged ELF header, Android ABI, direct dependencies, and undefined dynamic symbols. No direct common filesystem/network/process/native-GD-save helper imports were found; `dlopen`/`dlsym` remain a limitation.
+- [ ] Separate Geode loader/launcher binary audit and isolated Android runtime/save-hash verification remain outstanding. Player-data safety is NOT VERIFIED.
