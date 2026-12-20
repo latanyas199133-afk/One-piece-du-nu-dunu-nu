@@ -39,6 +39,24 @@ inline constexpr float kVoyageWorldLimit = 1000.0f;
     return std::hypot(b.x - a.x, b.y - a.y);
 }
 
+// Absolute route bearing using the same convention as ship heading:
+// 0 degrees is north, 90 east, 180 south, and 270 west.
+[[nodiscard]] inline float bearingToDestinationDegrees(
+    WorldPoint from,
+    WorldPoint destination
+) noexcept {
+    if (!std::isfinite(from.x) || !std::isfinite(from.y) ||
+        !std::isfinite(destination.x) || !std::isfinite(destination.y)) {
+        return std::numeric_limits<float>::infinity();
+    }
+    const float dx = destination.x - from.x;
+    const float dy = destination.y - from.y;
+    if (dx == 0.0f && dy == 0.0f) return 0.0f;
+    constexpr float radiansToDegrees = 57.29577951308232f;
+    const float degrees = std::atan2(dx, dy) * radiansToDegrees;
+    return std::fmod(std::fmod(degrees, 360.0f) + 360.0f, 360.0f);
+}
+
 [[nodiscard]] inline VoyageState updateVoyage(
     VoyageState state,
     const SailingState& sailing,

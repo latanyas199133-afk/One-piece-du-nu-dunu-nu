@@ -254,8 +254,9 @@ public:
             std::snprintf(
                 destinationText,
                 sizeof(destinationText),
-                "EAST BLUE ISLAND  |  DIST %.0f  |  %s",
+                "EAST BLUE ISLAND  |  DIST %.0f  |  BRG %.0f deg  |  %s",
                 m_voyage.distanceToDestination,
+                bearingToDestinationDegrees(m_voyage.shipPosition, m_destination.position),
                 m_voyage.docked ? "DOCKED" :
                     (m_voyage.destinationReached ? "ARRIVAL RANGE" : "AT SEA")
             );

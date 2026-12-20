@@ -127,3 +127,12 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] The first logic-test run for commit `5a525bb2d062d3c5dfb0573f8a021c8abe3dcac4` exposed an outdated assertion that still expected zero distance for an invalid destination radius; the source guard passed, but the logic test failed at that assertion (run `50663684694`).
 - [x] Updated the invalid-radius regression assertion to expect positive infinity, matching the fail-closed behavior, in commit `3c501c8a08729f211ec17c4d7c92a1ca90099210`.
 - [ ] CI for the corrected test and latest source is pending. No local or Android runtime test is claimed.
+
+
+## Route guidance improvement (2026-12-20)
+
+- [x] Added a deterministic absolute bearing helper from the ship to the East Blue Island destination, using the sailing convention (0° north, 90° east, clockwise).
+- [x] The ship HUD now displays both remaining distance and route bearing so the player can steer toward the island instead of relying on distance alone.
+- [x] Added five route-bearing regression scenarios for north/east/south/west and invalid coordinates; the voyage test program now reports 21 scenarios and the suite target is 89 scenarios across 8 programs.
+- [ ] CI verification for this change is pending. The feature is implemented but not yet marked tested or playtested.
+- Android install, device gameplay, multi-touch verification, and player-data safety remain NOT VERIFIED; no installer is ready for primary-profile use.

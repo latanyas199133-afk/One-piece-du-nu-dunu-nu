@@ -44,6 +44,18 @@ int main() {
         std::isinf(staleDestination.distanceToDestination),
         "invalid destination clears stale arrival state");
 
+    expect(near(bearingToDestinationDegrees({0.0f, 0.0f}, {0.0f, 10.0f}), 0.0f),
+        "route bearing points north at zero degrees");
+    expect(near(bearingToDestinationDegrees({0.0f, 0.0f}, {10.0f, 0.0f}), 90.0f),
+        "route bearing points east at ninety degrees");
+    expect(near(bearingToDestinationDegrees({0.0f, 0.0f}, {0.0f, -10.0f}), 180.0f),
+        "route bearing points south at one hundred eighty degrees");
+    expect(near(bearingToDestinationDegrees({0.0f, 0.0f}, {-10.0f, 0.0f}), 270.0f),
+        "route bearing points west at two hundred seventy degrees");
+    expect(std::isinf(bearingToDestinationDegrees(
+        {NAN, 0.0f}, {0.0f, 10.0f}
+    )), "invalid route coordinates fail closed");
+
     VoyageState voyage{};
 
     auto updated = updateVoyage(voyage, SailingState{}, island, 0.05f);
@@ -128,5 +140,5 @@ int main() {
     expect(!distantVoyage.docked,
         "ship cannot dock outside the destination arrival radius");
 
-    std::cout << "Voyage map tests: PASS (16 scenarios)\n";
+    std::cout << "Voyage map tests: PASS (21 scenarios)\n";
 }
