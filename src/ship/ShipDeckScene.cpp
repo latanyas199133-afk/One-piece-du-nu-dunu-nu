@@ -633,8 +633,7 @@ public:
             this->addChild(m_status, 10);
         }
         m_prompt = CCLabelBMFont::create(
-            "HOLD TO WALK  |  INTERACT NEAR THE MARKERS",
-            "bigFont.fnt"
+            firstIslandInteractionPrompt(m_state), "bigFont.fnt"
         );
         if (m_prompt) {
             m_prompt->setScale(0.29f);
@@ -686,6 +685,9 @@ public:
         }
         if (m_questReadout) {
             m_questReadout->setString(firstIslandQuestObjective(m_state));
+        }
+        if (m_prompt) {
+            m_prompt->setString(firstIslandInteractionPrompt(m_state));
         }
         // Keep undiscovered objectives hidden until the player unlocks them.
         // Collected objects disappear so the world reflects quest progress.

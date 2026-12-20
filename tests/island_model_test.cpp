@@ -46,6 +46,38 @@ int main() {
         "quest tracker displays the completed reward");
 
     auto island = enterFirstIsland(dockedVoyage, anchored);
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "HOLD TO WALK | INTERACT NEAR MARKERS",
+        "island shows general movement guidance when no marker is in range");
+    island.playerPosition = kFirstIslandNpc.position;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: TALK TO THE SAILOR",
+        "nearby sailor prompt tells the player to talk");
+    island.villageNpcMet = true;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: ACCEPT THE SAILOR'S QUEST",
+        "sailor prompt changes to quest acceptance after introduction");
+    island.supplyQuestAccepted = true;
+    island.playerPosition = kFirstIslandSupplyCache.position;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: OPEN THE SUPPLY CACHE",
+        "accepted quest shows a contextual cache interaction prompt");
+    island.supplyCacheFound = true;
+    island.playerPosition = kFirstIslandNpc.position;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: RETURN THE CACHE TO THE SAILOR",
+        "found cache changes the sailor prompt to the return objective");
+    island.landmarkInspected = false;
+    island.supplyQuestCompleted = true;
+    island.playerPosition = kFirstIslandLandmark.position;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: READ THE ISLAND SIGN",
+        "uninspected landmark shows a contextual sign prompt");
+    island.landmarkInspected = true;
+    island.playerPosition = kFirstIslandSeaShell.position;
+    expect(std::string(firstIslandInteractionPrompt(island)) ==
+        "TAP INTERACT: COLLECT THE SEA SHELL",
+        "uncollected shell shows a contextual discovery prompt");
     expect(island.entered && near(island.playerPosition.x, 160.0f) &&
         near(island.playerPosition.y, 110.0f),
         "docked ship can enter the first island at its spawn point");
@@ -174,5 +206,5 @@ int main() {
         near(reentered.playerPosition.y, 110.0f),
         "re-entering the island resets only the player spawn position");
 
-    std::cout << "Island model tests: PASS (27 scenarios)\n";
+    std::cout << "Island model tests: PASS (33 scenarios)\n";
 }

@@ -164,7 +164,37 @@ inline IslandState updateIslandPlayer(
     return state;
 }
 
-[[nodiscard]] inline IslandState returnToShip(IslandState state) noexcept {
+[[nodiscard]] [[nodiscard]] inline const char* firstIslandInteractionPrompt(
+    const IslandState& state
+) noexcept {
+    if (isInInteractionRange(state.playerPosition, kFirstIslandNpc)) {
+        if (state.supplyCacheFound && !state.supplyQuestCompleted) {
+            return "TAP INTERACT: RETURN THE CACHE TO THE SAILOR";
+        }
+        if (!state.villageNpcMet) {
+            return "TAP INTERACT: TALK TO THE SAILOR";
+        }
+        if (!state.supplyQuestAccepted && !state.supplyQuestCompleted) {
+            return "TAP INTERACT: ACCEPT THE SAILOR'S QUEST";
+        }
+        return "TAP INTERACT: TALK TO THE SAILOR";
+    }
+    if (state.supplyQuestAccepted && !state.supplyCacheFound &&
+        isInInteractionRange(state.playerPosition, kFirstIslandSupplyCache)) {
+        return "TAP INTERACT: OPEN THE SUPPLY CACHE";
+    }
+    if (!state.landmarkInspected &&
+        isInInteractionRange(state.playerPosition, kFirstIslandLandmark)) {
+        return "TAP INTERACT: READ THE ISLAND SIGN";
+    }
+    if (state.landmarkInspected && !state.seaShellCollected &&
+        isInInteractionRange(state.playerPosition, kFirstIslandSeaShell)) {
+        return "TAP INTERACT: COLLECT THE SEA SHELL";
+    }
+    return "HOLD TO WALK | INTERACT NEAR MARKERS";
+}
+
+inline IslandState returnToShip(IslandState state) noexcept {
     state.entered = false;
     return state;
 }
