@@ -206,5 +206,5 @@ int main() {
         near(reentered.playerPosition.y, 110.0f),
         "re-entering the island resets only the player spawn position");
 
-    std::cout << "Island model tests: PASS (33 scenarios)\n";
+    std::cout << "Island model tests: PASS (34 scenarios)\n";
 }
