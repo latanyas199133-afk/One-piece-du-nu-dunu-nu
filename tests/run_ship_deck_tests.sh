@@ -28,4 +28,4 @@ FLAGS="-std=c++23 -Wall -Wextra -Wpedantic -Werror"
 "$CXX" $FLAGS "$ROOT/tests/island_model_test.cpp" -o "${TMPDIR:-/tmp}/grand-adventure-island-tests"
 "${TMPDIR:-/tmp}/grand-adventure-island-tests"
 
-printf '%s\n' 'Ship-deck, sailing, and island logic tests: PASS (84 scenarios across 8 test programs)'
+printf '%s\n' 'Ship-deck, sailing, and island logic tests: PASS (89 scenarios across 8 test programs)'
