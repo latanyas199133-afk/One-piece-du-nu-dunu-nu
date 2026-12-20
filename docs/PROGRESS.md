@@ -115,4 +115,13 @@ The source guard and source review are not proof of absolute safety. The mod has
 
 - [x] Changed the standalone voyage distance helper to return positive infinity for non-finite coordinates instead of zero. Invalid positions can no longer look like a zero-distance/nearby result to future callers.
 - [x] Added two regression scenarios covering NaN and infinite coordinates; the voyage test program now reports 13 scenarios and the full suite target is 81 scenarios across 8 programs.
-- [ ] CI for this change is pending; no local or Android runtime test is claimed here.
+- [x] Commit `21518cf8aa1fb4770dd3cab2c7fb18da20204dc4`: Ship Deck Logic Tests passed (run `50663495507`); Android arm64 Geode Build passed (run `50663495555`).
+- [ ] Follow-up stale-arrival-state hardening is recorded below; its CI is pending. No local or Android runtime test is claimed here.
+
+
+## Stale voyage-arrival state hardening
+
+- [x] Invalid ship coordinates or invalid destination data now clear `destinationReached` and set distance to positive infinity, preventing a stale arrival flag from authorizing docking after the voyage data becomes invalid.
+- [x] Added three regression scenarios: invalid ship coordinates clear arrival state, invalid coordinates cannot dock, and invalid destination data clears stale arrival state.
+- [x] Voyage map test program now reports 16 scenarios; full suite target is 84 scenarios across 8 test programs.
+- [ ] CI for commit `5a525bb2d062d3c5dfb0573f8a021c8abe3dcac4` is pending. No local or Android runtime test is claimed.
