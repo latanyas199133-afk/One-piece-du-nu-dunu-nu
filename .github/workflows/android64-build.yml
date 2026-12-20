@@ -25,6 +25,8 @@ jobs:
           sdk: given
           target: Android64
           build-config: RelWithDebInfo
+          bindings: geode-sdk/bindings
+          bindings-ref: 6a18740ca02332f6a2424fb14b8db39060717cb0
 
       - name: Upload .geode package
         uses: actions/upload-artifact@v4
