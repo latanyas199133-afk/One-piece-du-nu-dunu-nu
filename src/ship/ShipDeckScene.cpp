@@ -687,6 +687,20 @@ public:
         if (m_questReadout) {
             m_questReadout->setString(firstIslandQuestObjective(m_state));
         }
+        // Keep undiscovered objectives hidden until the player unlocks them.
+        // Collected objects disappear so the world reflects quest progress.
+        if (m_cache) {
+            m_cache->setVisible(
+                m_state.supplyQuestAccepted &&
+                !m_state.supplyCacheFound &&
+                !m_state.supplyQuestCompleted
+            );
+        }
+        if (m_shell) {
+            m_shell->setVisible(
+                m_state.landmarkInspected && !m_state.seaShellCollected
+            );
+        }
     }
 
     void ccTouchesBegan(CCSet* touches, CCEvent*) override {
