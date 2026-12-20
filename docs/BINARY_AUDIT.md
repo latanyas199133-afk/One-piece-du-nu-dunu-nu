@@ -83,3 +83,19 @@ This is a source review of the public Android launcher release tag **1.9.1** (pu
 The host-source review clarifies the directory boundary and confirms that the launcher itself has a separate optional native-save cloud-backup feature. It does not show a call path from Grand Adventure to that feature. The mod's own binary review remains limited to the older exact artifact documented above; the latest commit has a fresh successful CI build, but its new artifact has not been downloaded and re-audited yet.
 
 **Player-data safety remains NOT VERIFIED.** Still outstanding: binary inspection of the exact installed launcher/loader, confirmation of the active profile and resolved save root on a spare device, isolated install/load/gameplay, and before/after native-save hashes. Do not install on the primary profile.
+
+
+## Latest commit artifact audit (2026-12-20)
+
+The Android artifact from successful workflow run `50662573878` (commit `a4ea2b20a96cbf47e12aac5d693d62b388cc31c7`) was downloaded and inspected.
+
+- Artifact ID: `17380298110`; artifact name: `grand-adventure-android64`.
+- Downloaded outer ZIP: 1,885,501 bytes; SHA-256 `f903cf074b70a98e576050ea6268e58b5caeb50a841f1e486b473ed12ab0c187`.
+- Inner Geode package: `grand-adventure.one-piece.geode`, 1,896,115 bytes; SHA-256 `b090b7f1247d7c49ea5008e6dae96b47ef2a464ebe03145c82441d332750c613`.
+- Package contains the Android arm64 shared object, `mod.json`, `.geode_cache`, and `about.md` only.
+- Shared object: 6,866,760 bytes; SHA-256 `fb65b7534c19455037243018db13d7a8360226bb22194d48b3c8144b677b9a5f`; ELF64 little-endian AArch64, Android API 23, NDK r29, Build ID `ebfcd13ac63784c75fc55b46f1e63047c78b6b2b`, with debug information.
+- Manifest: `grand-adventure.one-piece`, version `v0.1.0`, Geode `5.0.0`, Android GD `2.2081`.
+- Direct dynamic dependencies match the previously audited package: `libc.so`, `libcocos2dcpp.so`, `libfmod.so`, `libGLESv2.so`, `liblog.so`, `Geode.android64.so`, `libm.so`, `libc++_shared.so`, and `libdl.so`.
+- A fresh undefined-dynamic-symbol scan again found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, `CCFileUtils`, `CCUserDefault`, `trySaveGame`, `CCGameManager`, or `CCLocalLevels` imports. `dlopen`, `dlsym`, and `__register_atfork` are present, so indirect/runtime-resolved behavior is not ruled out.
+
+This closes the outstanding latest-mod-artifact inspection item, but not the separately installed loader/host binary audit or on-device verification. **Player-data safety remains NOT VERIFIED.**

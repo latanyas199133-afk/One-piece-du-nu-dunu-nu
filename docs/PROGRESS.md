@@ -97,3 +97,5 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [ ] Audit the separately installed Geode loader and host dependency binaries.
 - [ ] Verify active profile/path on a spare device, then perform isolated runtime checks and compare native save hashes before/after.
 - Runtime install, Android gameplay, and player-data safety remain **NOT VERIFIED**. No install or gameplay tests were performed during this review.
+
+- [x] Downloaded and inspected the exact Android arm64 artifact from latest gameplay commit `a4ea2b20a96cbf47e12aac5d693d62b388cc31c7` (run `50662573878`, artifact `17380298110`); hashes and direct-symbol findings are recorded in `docs/BINARY_AUDIT.md`.
