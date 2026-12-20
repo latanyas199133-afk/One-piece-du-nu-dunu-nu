@@ -5,7 +5,7 @@ Last reviewed: 2026-12-20
 ## Latest CI status
 
 - [x] On commit `dcfe553e8862383172c4343faeb757dc8308ee95`, Ship Deck Logic Tests passed (run `50662259212`) and Android arm64 Geode Build passed (run `50662259159`).
-- [x] Downloaded and statically inspected the exact Android artifact from run `50662259159`; see [BINARY_AUDIT.md](BINARY_AUDIT.md) for artifact IDs, SHA-256 hashes, ELF details, dynamic dependencies, and limits.
+- [x] Downloaded and statically inspected the Android artifacts for commits `a4ea2b2` and current main `8e28540`; see [BINARY_AUDIT.md](BINARY_AUDIT.md) for exact artifact IDs, SHA-256 hashes, ELF details, dynamic dependencies, and limits.
 
 ## Current implementation
 
@@ -99,3 +99,13 @@ The source guard and source review are not proof of absolute safety. The mod has
 - Runtime install, Android gameplay, and player-data safety remain **NOT VERIFIED**. No install or gameplay tests were performed during this review.
 
 - [x] Downloaded and inspected the exact Android arm64 artifact from latest gameplay commit `a4ea2b20a96cbf47e12aac5d693d62b388cc31c7` (run `50662573878`, artifact `17380298110`); hashes and direct-symbol findings are recorded in `docs/BINARY_AUDIT.md`.
+
+
+## Current main verification (2026-12-20)
+
+- [x] Current main commit `8e28540a46531bd987f7f4d19c036a9d317806a2`: Android arm64 Geode Build run `50662905414` completed successfully, including package upload.
+- [x] Current main commit `8e28540a46531bd987f7f4d19c036a9d317806a2`: Ship Deck Logic Tests run `50662905316` completed successfully; the source-pattern player-data guard and all logic tests passed.
+- [x] Downloaded and re-inspected the exact current-main Android artifact (artifact `17380309365`); its ELF SHA-256 matches the previously audited `a4ea2b2` executable exactly. See [BINARY_AUDIT.md](BINARY_AUDIT.md).
+- [ ] Separately installed Geode loader and host dependency binary audit remains outstanding.
+- [ ] Isolated Android device/profile path verification, runtime gameplay, and native-save hash comparison remain outstanding. No installation or gameplay test has been performed.
+- Full player-data safety remains **NOT VERIFIED**.

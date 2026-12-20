@@ -99,3 +99,17 @@ The Android artifact from successful workflow run `50662573878` (commit `a4ea2b2
 - A fresh undefined-dynamic-symbol scan again found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, `CCFileUtils`, `CCUserDefault`, `trySaveGame`, `CCGameManager`, or `CCLocalLevels` imports. `dlopen`, `dlsym`, and `__register_atfork` are present, so indirect/runtime-resolved behavior is not ruled out.
 
 This closes the outstanding latest-mod-artifact inspection item, but not the separately installed loader/host binary audit or on-device verification. **Player-data safety remains NOT VERIFIED.**
+
+
+## Current main artifact confirmation (2026-12-20)
+
+The Android arm64 artifact from the current main commit `8e28540a46531bd987f7f4d19c036a9d317806a2` was downloaded from successful workflow run `50662905414` and independently re-inspected.
+
+- Artifact ID: `17380309365`, name `grand-adventure-android64`.
+- Outer ZIP: 1,885,500 bytes; SHA-256 `16f231be966f1813160d254a720a9fe19d23ac51818dcc54a8ea0513386befca`.
+- Inner `grand-adventure.one-piece.geode`: 1,896,115 bytes; SHA-256 `1f6908f99671112a3d337450d41dc28c21918eebed9a77bb833a4f42eaeb7e10`.
+- Packaged shared object `grand-adventure.one-piece.android64.so`: 6,866,760 bytes; SHA-256 `fb65b7534c19455037243018db13d7a8360226bb22194d48b3c8144b677b9a5f`.
+- The shared-object hash, ELF build ID, and direct dynamic dependency set exactly match the previously inspected `a4ea2b2` artifact. The fresh undefined-dynamic-symbol scan again found no direct common filesystem, network, process-execution, or native Geometry Dash save-helper imports. It still imports `dlopen` and `dlsym`, so runtime-resolved behavior and dependent-library behavior are outside this check.
+- This current-main artifact therefore contains the same mod executable binary as the previous audit; the outer/package archive hashes differ, but the ELF bytes are identical.
+
+This is a repeat inspection of the mod's own ELF, not an audit of the separately installed Geode loader or launcher APK. **Player-data safety remains NOT VERIFIED**, and no device installation or gameplay test has occurred.
