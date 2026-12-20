@@ -36,7 +36,7 @@ A successful compile or unit-test run is not proof of player-data safety.
 
 ## Tests and verification
 
-The C++23 logic suite contains eight test programs and currently targets 79 scenarios. CI also runs a source-pattern player-data guard and an Android arm64 Geode build. Check [docs/PROGRESS.md](docs/PROGRESS.md) and the latest GitHub Actions runs for the exact commit-specific results. A passing logic suite does not establish that the mod works on a real Android device.
+The C++23 logic suite contains eight test programs and currently targets 89 scenarios across eight test programs. CI also runs a source-pattern player-data guard and an Android arm64 Geode build. Check [docs/PROGRESS.md](docs/PROGRESS.md) and the latest GitHub Actions runs for the exact commit-specific results. A passing logic suite does not establish that the mod works on a real Android device.
 
 ## Automation and handoff
 

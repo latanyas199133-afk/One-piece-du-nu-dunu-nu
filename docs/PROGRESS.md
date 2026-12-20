@@ -165,3 +165,13 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Added engine-independent movement logic with bounded frame steps, destination clamping, exact stop-at-target behavior, and fail-closed handling for invalid touch coordinates.
 - [ ] Logic tests and Android arm64 build are pending for this change; device touch verification remains outstanding.
 - The change is runtime-only and does not add disk persistence or access Geometry Dash player data.
+
+
+## Latest island-discovery visibility verification (2026-12-20)
+
+- [x] Commit `d292e99e721ebe84b09cebb0ff4e118a5240783b` makes the supply cache visible only after the village quest is accepted, and hides it after the cache is found/completed.
+- [x] The seashell is visible only after the landmark sign is inspected, and hides after collection.
+- [x] Ship Deck Logic Tests run `50665313014` passed. The player-data source-pattern guard passed, and all 89 scenarios across 8 test programs passed.
+- [x] Android arm64 Geode Build run `50665312976` passed, including the build/package workflow.
+- [ ] Android device install/load, touch/multi-touch gameplay, scene re-entry, and player-data safety verification remain outstanding. No device test was performed; do not install on the primary profile.
+- The CI artifact is a successful build output, not a device-verified release. Full player-data safety remains **NOT VERIFIED**.
