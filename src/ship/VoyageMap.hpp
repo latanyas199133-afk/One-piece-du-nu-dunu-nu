@@ -50,8 +50,11 @@ inline constexpr float kVoyageWorldLimit = 1000.0f;
         !std::isfinite(destination.position.x) ||
         !std::isfinite(destination.position.y) ||
         !std::isfinite(destination.arrivalRadius) ||
-        destination.arrivalRadius <= 0.0f ||
-        !std::isfinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+        destination.arrivalRadius <= 0.0f) {
+        // Never preserve a stale arrival flag when the position or destination
+        // is invalid: downstream docking must fail closed.
+        state.distanceToDestination = std::numeric_limits<float>::infinity();
+        state.destinationReached = false;
         return state;
     }
 
@@ -65,7 +68,8 @@ inline constexpr float kVoyageWorldLimit = 1000.0f;
     if (sailing.underway &&
         std::isfinite(sailing.headingDegrees) &&
         std::isfinite(sailing.speed) &&
-        sailing.speed >= 0.0f) {
+        sailing.speed >= 0.0f &&
+        std::isfinite(deltaSeconds) && deltaSeconds > 0.0f) {
         const float radians = sailing.headingDegrees * 0.01745329251994329577f;
         const float travel = std::min(deltaSeconds, 0.05f) * sailing.speed;
         state.shipPosition.x = std::clamp(

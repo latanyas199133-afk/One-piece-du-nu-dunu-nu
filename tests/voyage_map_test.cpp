@@ -26,6 +26,24 @@ int main() {
     expect(std::isinf(distanceBetween(
         WorldPoint{0.0f, 0.0f}, WorldPoint{INFINITY, 0.0f}
     )), "infinite coordinates produce an infinite distance");
+    VoyageState staleArrival{{NAN, 0.0f}, 0.0f, true, false};
+    staleArrival = updateVoyage(staleArrival, SailingState{}, island, 0.05f);
+    expect(!staleArrival.destinationReached &&
+        std::isinf(staleArrival.distanceToDestination),
+        "invalid ship coordinates clear stale destination arrival state");
+    expect(!dockAtDestination(
+        staleArrival, SailingState{false, 0.0f, 0.0f, 0.0f}
+    ).docked, "invalid ship coordinates cannot be used to dock");
+
+    VoyageState staleDestination{{0.0f, 100.0f}, 0.0f, true, false};
+    staleDestination = updateVoyage(
+        staleDestination, SailingState{},
+        VoyageDestination{{NAN, 100.0f}, 10.0f}, 0.05f
+    );
+    expect(!staleDestination.destinationReached &&
+        std::isinf(staleDestination.distanceToDestination),
+        "invalid destination clears stale arrival state");
+
     VoyageState voyage{};
 
     auto updated = updateVoyage(voyage, SailingState{}, island, 0.05f);
@@ -110,5 +128,5 @@ int main() {
     expect(!distantVoyage.docked,
         "ship cannot dock outside the destination arrival radius");
 
-    std::cout << "Voyage map tests: PASS (13 scenarios)\n";
+    std::cout << "Voyage map tests: PASS (16 scenarios)\n";
 }
