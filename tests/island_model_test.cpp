@@ -79,8 +79,8 @@ int main() {
     expect(std::string(firstIslandInteractionPrompt(promptState)) ==
         "TAP INTERACT: COLLECT THE SEA SHELL",
         "uncollected shell shows a contextual discovery prompt");
-    expect(island.entered && near(promptState.playerPosition.x, 160.0f) &&
-        near(promptState.playerPosition.y, 110.0f),
+    expect(island.entered && near(island.playerPosition.x, 160.0f) &&
+        near(island.playerPosition.y, 110.0f),
         "docked ship can enter the first island at its spawn point");
 
     auto blocked = enterFirstIsland(
