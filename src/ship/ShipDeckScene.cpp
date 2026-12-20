@@ -680,7 +680,7 @@ public:
 
     void update(float dt) override {
         if (m_walking) {
-            m_state = updateIslandPlayer(m_state, m_direction,
+            m_state = moveIslandPlayerTowardTarget(m_state, m_walkTarget,
                 std::clamp(dt, 0.0f, 0.05f));
             this->refreshPlayer();
         }
@@ -788,7 +788,7 @@ private:
     CCSize m_size{};
     float m_scaleX = 1.0f;
     float m_scaleY = 1.0f;
-    Vec2 m_direction{};
+    Vec2 m_walkTarget{};
     CCTouch* m_walkTouch = nullptr;
     bool m_walking = false;
     CCLayerColor* m_player = nullptr;
@@ -823,18 +823,14 @@ private:
     void updateWalkDirection(CCTouch* touch) {
         if (!touch) return;
         const auto point = touch->getLocation();
-        m_direction = {
-            point.x / m_scaleX - m_state.playerPosition.x,
-            point.y / m_scaleY - m_state.playerPosition.y
-        };
-        const float length = std::hypot(m_direction.x, m_direction.y);
-        if (length <= 0.001f) {
-            m_walking = false;
-            return;
-        }
-        m_direction.x /= length;
-        m_direction.y /= length;
-        m_walking = true;
+        m_walkTarget = kFirstIslandBounds.clamp({
+            point.x / m_scaleX,
+            point.y / m_scaleY
+        });
+        m_walking = std::hypot(
+            m_walkTarget.x - m_state.playerPosition.x,
+            m_walkTarget.y - m_state.playerPosition.y
+        ) > 0.001f;
     }
     void releaseWalkTouch(CCSet* touches) {
         if (!touches || !m_walkTouch) return;

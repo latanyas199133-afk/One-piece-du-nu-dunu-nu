@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <string>
 
 using namespace grand_adventure::ship;
@@ -62,6 +63,22 @@ int main() {
     island = updateIslandPlayer(island, {1.0f, 0.0f}, 0.1f);
     expect(near(island.playerPosition.x, 175.0f),
         "island player movement uses deterministic frame speed");
+
+    auto targetMove = island;
+    targetMove = moveIslandPlayerTowardTarget(targetMove, {190.0f, 110.0f}, 0.05f);
+    expect(near(targetMove.playerPosition.x, 167.5f),
+        "touch-target movement advances toward a fixed destination");
+    targetMove = moveIslandPlayerTowardTarget(targetMove, {190.0f, 110.0f}, 1.0f);
+    expect(near(targetMove.playerPosition.x, 190.0f),
+        "touch-target movement stops exactly at the destination without overshooting");
+    targetMove = moveIslandPlayerTowardTarget(targetMove, {190.0f, 110.0f}, 0.05f);
+    expect(near(targetMove.playerPosition.x, 190.0f),
+        "holding at the destination does not cause player drift");
+    targetMove = moveIslandPlayerTowardTarget(targetMove,
+        {std::numeric_limits<float>::quiet_NaN(), 110.0f}, 0.05f);
+    expect(near(targetMove.playerPosition.x, 190.0f),
+        "invalid touch destinations fail closed without moving the player");
+
 
     island = updateIslandPlayer(island, {1.0f, 0.0f}, 10.0f);
     expect(near(island.playerPosition.x, kFirstIslandBounds.right),

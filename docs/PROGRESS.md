@@ -157,3 +157,11 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Fixed the ship HUD/status edge case where the island-spotted notification was permanently one-shot for the lifetime of the scene. Sailing back outside the arrival radius now re-arms the notification, so a later approach is announced again.
 - [ ] C++ logic tests and Android arm64 build for this change are pending; no device playtest is claimed.
 - The change is limited to scene-local UI notification state. It does not change voyage coordinates, docking rules, persistence, or Geometry Dash player data.
+
+
+## Island touch-to-move improvement (2026-12-20)
+
+- [x] Changed island touch movement from continuous travel in the initial touch direction to movement toward the held touch destination. The player now stops at the destination instead of drifting indefinitely, and moving the finger updates the destination.
+- [x] Added engine-independent movement logic with bounded frame steps, destination clamping, exact stop-at-target behavior, and fail-closed handling for invalid touch coordinates.
+- [ ] Logic tests and Android arm64 build are pending for this change; device touch verification remains outstanding.
+- The change is runtime-only and does not add disk persistence or access Geometry Dash player data.

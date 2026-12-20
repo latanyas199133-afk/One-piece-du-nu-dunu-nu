@@ -50,7 +50,33 @@ inline constexpr Interactable kFirstIslandSeaShell{
     return previousState;
 }
 
-[[nodiscard]] inline IslandState updateIslandPlayer(
+[[nodiscard]] // Move toward a fixed touch destination, stopping exactly at the target
+// instead of continuing forever in the direction of the initial touch.
+[[nodiscard]] inline IslandState moveIslandPlayerTowardTarget(
+    IslandState state,
+    Vec2 target,
+    float deltaSeconds
+) noexcept {
+    if (!state.entered || !std::isfinite(target.x) ||
+        !std::isfinite(target.y) || !std::isfinite(deltaSeconds) ||
+        deltaSeconds <= 0.0f) return state;
+
+    target = kFirstIslandBounds.clamp(target);
+    const float dx = target.x - state.playerPosition.x;
+    const float dy = target.y - state.playerPosition.y;
+    const float distance = std::hypot(dx, dy);
+    if (!std::isfinite(distance) || distance <= 0.0001f) return state;
+
+    constexpr float speed = 150.0f;
+    const float step = std::min(distance, speed * std::min(deltaSeconds, 0.05f));
+    state.playerPosition = moveWithinBounds(
+        state.playerPosition, {dx / distance, dy / distance},
+        speed, step / speed, kFirstIslandBounds
+    );
+    return state;
+}
+
+inline IslandState updateIslandPlayer(
     IslandState state,
     Vec2 direction,
     float deltaSeconds
