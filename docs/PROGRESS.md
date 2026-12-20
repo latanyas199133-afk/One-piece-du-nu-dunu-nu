@@ -143,3 +143,10 @@ The source guard and source review are not proof of absolute safety. The mod has
 - [x] Downloaded and inspected exact Android arm64 artifact `17381393104` from successful run `50664287315`; recorded ZIP/package/ELF hashes and metadata in `docs/BINARY_AUDIT.md`.
 - [x] Rechecked the packaged ELF header, Android ABI, direct dependencies, and undefined dynamic symbols. No direct common filesystem/network/process/native-GD-save helper imports were found; `dlopen`/`dlsym` remain a limitation.
 - [ ] Separate Geode loader/launcher binary audit and isolated Android runtime/save-hash verification remain outstanding. Player-data safety is NOT VERIFIED.
+
+## Latest-main route-guidance build and artifact verification (2026-12-20)
+
+- [x] Current main commit `e447e4649214a480b249508ca30018714b87096a`: Ship Deck Logic Tests run `50664576451` passed. The player-data source-pattern guard passed; the complete suite reported 89 scenarios across 8 test programs.
+- [x] Same commit: Android arm64 Geode Build run `50664576498` passed, including package upload.
+- [x] Downloaded and statically inspected exact artifact `17380514915`; outer ZIP SHA-256 `62ffc3831710465a62e250d61b3ae243fde82bac1a95e95a3f25196667a4b06e`, inner package SHA-256 `748f1faa4e198fbba94d39ab7db69d79c660ebf48038bf2fc7f977566fcf2588`, shared-object SHA-256 `f2d51df1b15ea5e8b1fb643b652c2ce0ddec5093acdb61462655595578392085`. Details are in [BINARY_AUDIT.md](BINARY_AUDIT.md).
+- [ ] Device install/load/gameplay, active-profile path confirmation, Geode loader/launcher binary audit, and before/after native-save hash comparison remain outstanding. Full player-data safety remains **NOT VERIFIED**; do not use the primary profile.

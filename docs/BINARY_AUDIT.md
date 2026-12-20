@@ -130,3 +130,17 @@ The Android arm64 artifact for current main commit `a4a2b599bf247c7dba8815fe3399
 - The undefined dynamic-symbol scan found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, or native Geometry Dash save-helper imports. It includes `dlopen`, `dlsym`, `__register_atfork`, and ordinary Cocos/Geode symbols. This scan cannot rule out indirect or runtime-resolved behavior.
 
 This is a static audit of the exact Grand Adventure mod binary only. It is not an audit of the separately installed Geode loader, launcher APK, or runtime behavior. **Player-data safety remains NOT VERIFIED**; isolated device/profile verification and before/after native-save hashes are still outstanding.
+
+## Route-guidance latest-main artifact audit (2026-12-20)
+
+The Android arm64 artifact for commit `e447e4649214a480b249508ca30018714b87096a` was downloaded from successful workflow run `50664576498` and inspected.
+
+- Artifact ID: `17380514915`, name `grand-adventure-android64`.
+- Outer ZIP: 1,886,325 bytes; SHA-256 `62ffc3831710465a62e250d61b3ae243fde82bac1a95e95a3f25196667a4b06e`.
+- Inner `grand-adventure.one-piece.geode`: 1,896,325 bytes; SHA-256 `748f1faa4e198fbba94d39ab7db69d79c660ebf48038bf2fc7f977566fcf2588`.
+- Shared object `grand-adventure.one-piece.android64.so`: 6,868,128 bytes; SHA-256 `f2d51df1b15ea5e8b1fb643b652c2ce0ddec5093acdb61462655595578392085`.
+- ELF: 64-bit little-endian AArch64 shared object. Direct dependencies: `libc.so`, `libcocos2dcpp.so`, `libfmod.so`, `libGLESv2.so`, `liblog.so`, `Geode.android64.so`, `libm.so`, `libc++_shared.so`, and `libdl.so`.
+- Package entries are the shared object, `mod.json`, `.geode_cache`, and `about.md`; no additional executable or bundled asset files were present.
+- Undefined dynamic-symbol review found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, or native Geometry Dash save-helper imports. `dlopen` and `dlsym` are present, so runtime-resolved behavior and dependent-library behavior are not ruled out.
+
+The Android build job completed successfully and uploaded this artifact. The matching logic workflow completed successfully: source-pattern guard passed and all 89 scenarios across 8 test programs passed (touch ownership 7, sailing 15, voyage map 21, island model 27, plus remaining suites). This is CI and static mod-binary evidence only, not device testing or a complete safety guarantee. The separately installed Geode loader/launcher audit and isolated Android runtime/save-hash verification remain outstanding. **Player-data safety remains NOT VERIFIED.**
