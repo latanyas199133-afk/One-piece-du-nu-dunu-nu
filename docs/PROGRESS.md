@@ -1,8 +1,11 @@
 # Development Progress
 
-Last reviewed: 2026-12-20
+Last reviewed: 2026-12-21
 
 ## Latest CI status
+
+- [x] On current main commit `f81e9222208adb437b309f3b26a2edaf73cb435f`, Ship Deck Logic Tests passed (run `50665823837`) and Android arm64 Geode Build passed (run `50665823875`).
+- [x] Downloaded and statically inspected the exact current-main Android artifact (artifact `17382098178`); package and shared-object hashes and ELF details are recorded in [BINARY_AUDIT.md](BINARY_AUDIT.md).
 
 - [x] On commit `dcfe553e8862383172c4343faeb757dc8308ee95`, Ship Deck Logic Tests passed (run `50662259212`) and Android arm64 Geode Build passed (run `50662259159`).
 - [x] Downloaded and statically inspected the Android artifacts for commits `a4ea2b2` and current main `8e28540`; see [BINARY_AUDIT.md](BINARY_AUDIT.md) for exact artifact IDs, SHA-256 hashes, ELF details, dynamic dependencies, and limits.

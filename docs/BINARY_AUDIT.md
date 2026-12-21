@@ -144,3 +144,18 @@ The Android arm64 artifact for commit `e447e4649214a480b249508ca30018714b87096a`
 - Undefined dynamic-symbol review found no direct common file read/write/open/remove/rename APIs, socket/network/curl APIs, process-execution APIs, or native Geometry Dash save-helper imports. `dlopen` and `dlsym` are present, so runtime-resolved behavior and dependent-library behavior are not ruled out.
 
 The Android build job completed successfully and uploaded this artifact. The matching logic workflow completed successfully: source-pattern guard passed and all 89 scenarios across 8 test programs passed (touch ownership 7, sailing 15, voyage map 21, island model 27, plus remaining suites). This is CI and static mod-binary evidence only, not device testing or a complete safety guarantee. The separately installed Geode loader/launcher audit and isolated Android runtime/save-hash verification remain outstanding. **Player-data safety remains NOT VERIFIED.**
+
+
+## Fresh main artifact audit (2026-12-21)
+
+The Android arm64 artifact from successful workflow run `50665823875` for main commit `f81e9222208adb437b309f3b26a2edaf73cb435f` was downloaded and inspected in the working container.
+
+- Artifact: `grand-adventure-android64`, GitHub artifact ID `17382098178`, 1,887,153 bytes; GitHub-reported digest and independently calculated outer ZIP SHA-256 both equal `7bc1e20a125fea38fb3e4c0cdae160589f22f3d2a5fe8cb18ebc83c87294e564`.
+- Inner package: `grand-adventure.one-piece.geode`, 1,897,794 bytes; SHA-256 `823d40b96bab73fd6f346248de7bbe9c1facae8b65efc2434ae85b96626f05db`.
+- Package entries: `grand-adventure.one-piece.android64.so` (6,872,392 bytes), `mod.json`, `.geode_cache`, and `about.md`; no other executable or bundled asset files.
+- Shared object SHA-256: `0b10e106194dfe1ed8a91add670c7236eba9f6a527bf4bd1be819165dde1ba60`. ELF64 little-endian AArch64 shared object, Android API 23, NDK r29, Build ID `9fd0190a7c6292ffd683a0a25861c17905f19ad9`, with debug information.
+- Direct dynamic dependencies: `libc.so`, `libcocos2dcpp.so`, `libfmod.so`, `libGLESv2.so`, `liblog.so`, `Geode.android64.so`, `libm.so`, `libc++_shared.so`, and `libdl.so`.
+- The undefined dynamic symbol scan found no direct imports matching common file open/read/write/remove/rename APIs, socket/network send/receive/connect APIs, process execution APIs, `CCFileUtils`, `trySaveGame`, `CCGameManager`, or `CCLocalLevels`. This particular scan does not rule out indirect or runtime-resolved behavior; the dependency on `Geode.android64.so`, plus loader behavior and dependent libraries, remains outside the mod-binary boundary.
+- The archive's actual packaged manifest remains Geode `5.0.0`, Android Geometry Dash `2.2081`; this confirms the artifact's declared target, not the version installed on the player's device.
+
+**Result:** limited static inspection of this exact latest-main mod binary completed. It is not an install or gameplay test and does not complete the loader/host audit. Player-data safety remains **NOT VERIFIED**. Do not install on a primary Geometry Dash profile.
