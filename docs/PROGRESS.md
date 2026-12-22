@@ -4,6 +4,12 @@ Last reviewed: 2026-12-21
 
 ## Latest CI status
 
+- [x] On current main commit `422711cbb00c69b1b6071bc238b7bad2b81dd5b8`, Ship Deck Logic Tests passed (run `50820976791`) and Android arm64 Geode Build passed (run `50820976881`). Both runs completed successfully on 2026-12-21.
+- [x] Confirmed branch `main` HEAD is `422711cbb00c69b1b6071bc238b7bad2b81dd5b8`; the preceding commit is `f81e9222208adb437b309f3b26a2edaf73cb435f`. The latest commit is an artifact-audit/documentation commit; it does not add gameplay code.
+- [ ] No local Geode SDK checkout, Android device/runtime, or isolated Geometry Dash profile is exposed to this development run. CI's declared Geode 5.0.0 / Android GD 2.2081 build target is verified by the workflow, but the player's installed game version remains unknown. Do not infer compatibility with the player's installation.
+- [ ] No on-device install, launch, touch, collision, interaction, scene re-entry, or before/after native-save test was performed in this run.
+
+
 - [x] On current main commit `f81e9222208adb437b309f3b26a2edaf73cb435f`, Ship Deck Logic Tests passed (run `50665823837`) and Android arm64 Geode Build passed (run `50665823875`).
 - [x] Downloaded and statically inspected the exact current-main Android artifact (artifact `17382098178`); package and shared-object hashes and ELF details are recorded in [BINARY_AUDIT.md](BINARY_AUDIT.md).
 
