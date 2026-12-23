@@ -1,6 +1,14 @@
 # Development Progress
 
 
+## Source safety review update (2026-12-23)
+
+- [x] Re-read the current ship scene and architecture safety boundary. Gameplay state (ship position, sailing state, island quest/discovery flags) is passed between scenes in memory; no custom adventure save/load path was added.
+- [x] Reviewed the runtime-source safety guard. It rejects common file, filesystem, Geode save/config, process, socket, and URL patterns in `src/`; it is a useful regression guard, not a complete audit of the Geode loader or SDK.
+- [x] Confirmed the scene code's primary gameplay operations are Cocos2d scene/UI construction, touch handling, movement, sailing, and scene transitions. This source review does not establish device runtime safety.
+- [ ] Player-data safety remains **NOT VERIFIED**: Geode-managed mod settings/saved files still exist as part of the loader lifecycle, and no isolated-profile install or before/after native-save hash comparison has been performed.
+- [ ] No Android runtime playtest has been performed. Do not install on the primary Geometry Dash profile.
+
 ## Latest main verification checkpoint (2026-12-23)
 
 - [x] Current main commit: `7a79065eb556af9005d7f1362264cfed1e1c52b8`.
